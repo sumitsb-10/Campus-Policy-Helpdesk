@@ -1,0 +1,217 @@
+{
+  "id": "unanswerable_hostel_fee",
+  "label": "Unanswerable enquiry -- insufficient evidence, no invented policy",
+  "result": {
+    "query": "What is the penalty for late payment of hostel fees?",
+    "domain": "fees",
+    "secondary_domains": [],
+    "answer": "I don't have enough evidence in the uploaded documents to answer this reliably. The closest passages do not address the question directly, so this enquiry has been escalated for human review rather than answered with a guess.",
+    "citations": [],
+    "verdict": "insufficient_evidence",
+    "needs_human_review": true,
+    "confidence": 0.2,
+    "review_notes": [
+      "The indexed documents do not contain enough evidence to answer this question reliably.",
+      "Question terms not covered by evidence: hostel, payment.",
+      "Escalated for human review; no policy was invented."
+    ],
+    "corrections": [],
+    "conflicts": [],
+    "checks": [
+      {
+        "name": "Citation validation",
+        "status": "pass",
+        "detail": "3 citation(s) map to retrieved passages."
+      },
+      {
+        "name": "Claim grounding",
+        "status": "pass",
+        "detail": "Every answer sentence is supported by a cited passage (5 claim(s))."
+      },
+      {
+        "name": "Numeric consistency",
+        "status": "pass",
+        "detail": "Percentages, dates, and amounts in the answer appear in the cited passages near the same rule terms."
+      },
+      {
+        "name": "Evidence coverage",
+        "status": "fail",
+        "detail": "The grounded answer covers 60% of the question's key terms (threshold 50%). No single grounded statement connects the requested subjects: fees, hostel."
+      },
+      {
+        "name": "Conflict scan",
+        "status": "pass",
+        "detail": "No contradiction found among matching passages."
+      }
+    ],
+    "trace": [
+      {
+        "agent": "Query Agent",
+        "role": "Understands the request and routes it to the right policy domain",
+        "status": "completed",
+        "summary": "Classified the request as 'fees' (confidence 0.86).",
+        "details": {
+          "domain": "fees",
+          "secondary_domains": [],
+          "keywords": [
+            "penalty",
+            "late",
+            "payment",
+            "hostel",
+            "fees"
+          ],
+          "search_query": "What is the penalty for late payment of hostel fees? fee payment receipt late fee refund bus pass",
+          "reasoning": "Matched fees terms: fees, payment, penalty."
+        },
+        "duration_ms": 0
+      },
+      {
+        "agent": "Policy Agent",
+        "role": "Retrieves and interprets the governing rules from the documents",
+        "status": "completed",
+        "summary": "Retrieved 8 passage(s) and drafted an answer from 3 cited passage(s) (extractive mode).",
+        "details": {
+          "retrieved": [
+            {
+              "chunk_id": "fd0d9e038e117bfb",
+              "doc_name": "CMRIT_Information_Handbook_2024-25",
+              "page": "39",
+              "preview": "Mr. Praveen Kumar Ramineni Administrative Officer Phone No:\n+91 8008557612\nMr. K.S.S.\nPrasad Accounts Officer Phone No:\n+91 8008557621\nMr. P.\nNarsinga Rao Scholarship Incharge Phone No:\n+91 8008557622\nThe following are the specifications an",
+              "score": 0.3918,
+              "vector_score": 0.2459,
+              "lexical_score": 0.52,
+              "domains": [
+                "exams",
+                "scholarship",
+                "fees",
+                "discipline"
+              ]
+            },
+            {
+              "chunk_id": "c6df37e72605ec73",
+              "doc_name": "CMRIT_Information_Handbook_2024-25",
+              "page": "39",
+              "preview": "Gate Pass:\nStudents are required to remain in their respective classrooms until the completion of college hours.\nIf they need to leave early, they must obtain a gate pass, duly signed by the concerned HOD and the Principal.\nBonafide Certifi",
+              "score": 0.3531,
+              "vector_score": 0.2402,
+              "lexical_score": 0.42,
+              "domains": [
+                "exams",
+                "scholarship",
+                "fees"
+              ]
+            },
+            {
+              "chunk_id": "1eee5d24bb7622af",
+              "doc_name": "CMRIT_Information_Handbook_2024-25",
+              "page": "41",
+              "preview": "In order to be able to write the examinations, students must pay the Exam fee by the stipulated time.\nAprons should be worn in labs, and shoes should be worn in Workshops and BEEE labs Renewal of Library Books should be done on time in orde",
+              "score": 0.2767,
+              "vector_score": 0.1873,
+              "lexical_score": 0.3,
+              "domains": [
+                "exams",
+                "library",
+                "fees"
+              ]
+            },
+            {
+              "chunk_id": "9e3c2432222dde05",
+              "doc_name": "Circular_Library_Access_2025",
+              "page": "1",
+              "preview": "Central Library timings, borrowing limits, and late fees\nThe Central Library will function from 8:00 AM to 9:00 PM on Monday to Friday and from 9:00 AM to 5:00 PM on Saturday.\nThe library remains closed on Sundays and public holidays.\nUnder",
+              "score": 0.2594,
+              "vector_score": 0.1606,
+              "lexical_score": 0.3,
+              "domains": [
+                "library",
+                "scholarship",
+                "fees",
+                "discipline"
+              ]
+            },
+            {
+              "chunk_id": "cec796dc55209feb",
+              "doc_name": "CMRIT_Information_Handbook_2024-25",
+              "page": "41",
+              "preview": "Cell phones and other electronic devices are strictly prohibited in classrooms, laboratories, seminar halls, and auditoriums. It is a crime to engage in ragging or eve teasing and is strictly prohibited by law.\nThe College will summarily ex",
+              "score": 0.2588,
+              "vector_score": 0.2135,
+              "lexical_score": 0.2,
+              "domains": [
+                "library",
+                "fees",
+                "discipline"
+              ]
+            },
+            {
+              "chunk_id": "ae4e394a2a94703f",
+              "doc_name": "CMRIT_Information_Handbook_2024-25",
+              "page": "41",
+              "preview": "Do not litter plastic on the campus Do not leave the campus before the stipulated time.\nUse only polite and courteous language with faculty and students, preferably in English.\nBe punctual and regular in attending classes.\nA minimum of 75 %",
+              "score": 0.2546,
+              "vector_score": 0.2071,
+              "lexical_score": 0.2,
+              "domains": [
+                "attendance",
+                "exams",
+                "scholarship",
+                "fees",
+                "discipline"
+              ]
+            }
+          ],
+          "generation": "extractive",
+          "draft_confidence": 0.29,
+          "citations": 3
+        },
+        "duration_ms": 12
+      },
+      {
+        "agent": "Review Agent",
+        "role": "Audits citations, detects conflicts, and protects against unsupported answers",
+        "status": "escalated",
+        "summary": "Insufficient evidence; escalated for human review.",
+        "details": {
+          "verdict": "insufficient_evidence",
+          "needs_human_review": true,
+          "coverage": 0.6,
+          "confidence": 0.2,
+          "checks": [
+            {
+              "name": "Citation validation",
+              "status": "pass",
+              "detail": "3 citation(s) map to retrieved passages."
+            },
+            {
+              "name": "Claim grounding",
+              "status": "pass",
+              "detail": "Every answer sentence is supported by a cited passage (5 claim(s))."
+            },
+            {
+              "name": "Numeric consistency",
+              "status": "pass",
+              "detail": "Percentages, dates, and amounts in the answer appear in the cited passages near the same rule terms."
+            },
+            {
+              "name": "Evidence coverage",
+              "status": "fail",
+              "detail": "The grounded answer covers 60% of the question's key terms (threshold 50%). No single grounded statement connects the requested subjects: fees, hostel."
+            },
+            {
+              "name": "Conflict scan",
+              "status": "pass",
+              "detail": "No contradiction found among matching passages."
+            }
+          ],
+          "corrections": [],
+          "conflicts": []
+        },
+        "duration_ms": 50
+      }
+    ],
+    "elapsed_ms": 64,
+    "generation": "extractive",
+    "retrieved_count": 8
+  }
+}

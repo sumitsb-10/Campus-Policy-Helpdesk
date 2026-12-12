@@ -1,0 +1,212 @@
+{
+  "id": "verified_scholarship",
+  "label": "Verified answer with citations -- merit scholarship deadline",
+  "result": {
+    "query": "When is the deadline to apply for the merit scholarship?",
+    "domain": "scholarship",
+    "secondary_domains": [],
+    "answer": "• Merit scholarship applications are due 15 November 2025. [1]\n• Applications for the National Scholarship Portal (NSP) scheme for SC, ST, BC, and EBC students for the academic year 2025-26 must be submitted online by 31 October 2025. [1]\n• The institutional merit scholarship is available to the top 5% of each branch with a CGPA of at least 8.5. [1]\n• All SC, ST, BC, and EBC students can apply for scholarships, subject to fulfillment of the annual income criteria. [2]\n• Additionally, the Institution provides merit scholarships to deserving students. [2]",
+    "citations": [
+      {
+        "doc_name": "Circular_Scholarship_Deadlines_2025",
+        "page": "1",
+        "text": "Scholarship applications and deadlines for AY 2025-26 Applications for the National Scholarship Portal (NSP) scheme for SC, ST, BC, and EBC students for the academic year 2025-26 must be submitted online by 31 October 2025. The annual family income limit is Rs. 2.50 lakh for SC/ST students and Rs. 1.50 lakh for BC/EBC students. The institutional merit scholarship is available to the top 5% of each branch with a CGPA of at least 8.5. Merit scholarship applications are due 15 November 2025. Applicants must attach an income certificate, caste certificate (where applicable), Aadhaar card, bank passbook, and the previous semester marksheet. Late or incomplete applications will not be considered. Contact: Scholarship Section, Room A-102 (scholarships@cmritonline.ac.in). (Registrar)"
+      },
+      {
+        "doc_name": "CMRIT_Information_Handbook_2024-25",
+        "page": "39",
+        "text": "Scholarships: All SC, ST, BC, and EBC students can apply for scholarships, subject to fulfillment of the annual income criteria. Additionally, the Institution provides merit scholarships to deserving students. e-Notice / Notice Board: Students should regularly check the e-board in the foyer and the notice boards in their department and lab for updates. Original Certificates: Every student is required to deposit their original certificates, which will be returned after the successful completion of their course. Memorandum of Marks: Students can obtain their memorandum of marks for a particular semester from the specified counters in the examination branch as soon as they are received from the University. Online Academic Report:"
+      }
+    ],
+    "verdict": "verified",
+    "needs_human_review": false,
+    "confidence": 0.47,
+    "review_notes": [
+      "All answer statements are supported by the cited evidence."
+    ],
+    "corrections": [],
+    "conflicts": [],
+    "checks": [
+      {
+        "name": "Citation validation",
+        "status": "pass",
+        "detail": "2 citation(s) map to retrieved passages."
+      },
+      {
+        "name": "Claim grounding",
+        "status": "pass",
+        "detail": "Every answer sentence is supported by a cited passage (5 claim(s))."
+      },
+      {
+        "name": "Numeric consistency",
+        "status": "pass",
+        "detail": "Percentages, dates, and amounts in the answer appear in the cited passages near the same rule terms."
+      },
+      {
+        "name": "Evidence coverage",
+        "status": "pass",
+        "detail": "The grounded answer covers 100% of the question's key terms (threshold 50%)."
+      },
+      {
+        "name": "Conflict scan",
+        "status": "pass",
+        "detail": "No contradiction found among matching passages."
+      }
+    ],
+    "trace": [
+      {
+        "agent": "Query Agent",
+        "role": "Understands the request and routes it to the right policy domain",
+        "status": "completed",
+        "summary": "Classified the request as 'scholarship' (confidence 0.84).",
+        "details": {
+          "domain": "scholarship",
+          "secondary_domains": [],
+          "keywords": [
+            "deadline",
+            "apply",
+            "merit",
+            "scholarship"
+          ],
+          "search_query": "When is the deadline to apply for the merit scholarship? scholarship deadline income limit merit eligibility",
+          "reasoning": "Matched scholarship terms: scholarship, merit, merit scholarship."
+        },
+        "duration_ms": 0
+      },
+      {
+        "agent": "Policy Agent",
+        "role": "Retrieves and interprets the governing rules from the documents",
+        "status": "completed",
+        "summary": "Retrieved 8 passage(s) and drafted an answer from 2 cited passage(s) (extractive mode).",
+        "details": {
+          "retrieved": [
+            {
+              "chunk_id": "72a2ab953ddcad21",
+              "doc_name": "Circular_Scholarship_Deadlines_2025",
+              "page": "1",
+              "preview": "Scholarship applications and deadlines for AY 2025-26\nApplications for the National Scholarship Portal (NSP) scheme for SC, ST, BC, and EBC students for the academic year 2025-26 must be submitted online by 31 October 2025.\nThe annual famil",
+              "score": 0.4603,
+              "vector_score": 0.3019,
+              "lexical_score": 0.6114,
+              "domains": [
+                "exams",
+                "scholarship"
+              ]
+            },
+            {
+              "chunk_id": "5a019d7c352e76a7",
+              "doc_name": "CMRIT_Information_Handbook_2024-25",
+              "page": "39",
+              "preview": "Scholarships:\nAll SC, ST, BC, and EBC students can apply for scholarships, subject to fulfillment of the annual income criteria.\nAdditionally, the Institution provides merit scholarships to deserving students.\ne-Notice / Notice Board:\nStude",
+              "score": 0.327,
+              "vector_score": 0.1847,
+              "lexical_score": 0.4486,
+              "domains": [
+                "exams",
+                "scholarship"
+              ]
+            },
+            {
+              "chunk_id": "dcc8d48fe09cce9e",
+              "doc_name": "CMRIT_Information_Handbook_2024-25",
+              "page": "40",
+              "preview": "TRANSPORTATION:\nA total of 60 buses operate throughout the twin cities and neighboring districts, all equipped with GPS tracking terminals.\nThere is a dedicated bus incharge for each bus.\nCAFETERIA:\nThe college separately houses canteen fac",
+              "score": 0.2036,
+              "vector_score": 0.2363,
+              "lexical_score": 0.0,
+              "domains": [
+                "exams",
+                "scholarship",
+                "hostel",
+                "discipline"
+              ]
+            },
+            {
+              "chunk_id": "86d2535b92519b71",
+              "doc_name": "VIT_BTech_IT_Curriculum_2019-20",
+              "page": "127",
+              "preview": "9.\nDesign an intelligent system for the following real time situation.\nConsider you are driving a car.\nYou are having a limited display area, where you need to display the fuel status, temperature status, Speed limit, Gear Position based on",
+              "score": 0.1614,
+              "vector_score": 0.1715,
+              "lexical_score": 0.1429,
+              "domains": [
+                "exams"
+              ]
+            },
+            {
+              "chunk_id": "66f96cd0359161c8",
+              "doc_name": "VIT_BTech_IT_Curriculum_2019-20",
+              "page": "183",
+              "preview": "ITE2003 Principles and Practices of Communication System L T P J C 3 0 0 4 4 Pre-requisite ITE1001 Syllabus version 1.00 Course Objectives:\n1.\nTo understand the various devices used in Analog Communication 2.\nTo comprehend the impact of int",
+              "score": 0.1565,
+              "vector_score": 0.1638,
+              "lexical_score": 0.1429,
+              "domains": [
+                "exams"
+              ]
+            },
+            {
+              "chunk_id": "af9001a2f14fea01",
+              "doc_name": "VIT_BTech_IT_Curriculum_2019-20",
+              "page": "45",
+              "preview": "PHY1701 Engineering Physics L T P J C 3 0 2 0 4\nSyllabus version\nPre-requisite Physics of 12th standard or equivalent\n1.0\nCourse Objectives:\nTo enable the students to understand the basics of the latest advancements in Physics viz., Quantum",
+              "score": 0.155,
+              "vector_score": 0.1615,
+              "lexical_score": 0.1429,
+              "domains": []
+            }
+          ],
+          "generation": "extractive",
+          "draft_confidence": 0.47,
+          "citations": 2
+        },
+        "duration_ms": 11
+      },
+      {
+        "agent": "Review Agent",
+        "role": "Audits citations, detects conflicts, and protects against unsupported answers",
+        "status": "verified",
+        "summary": "All claims are grounded in the cited evidence.",
+        "details": {
+          "verdict": "verified",
+          "needs_human_review": false,
+          "coverage": 1.0,
+          "confidence": 0.47,
+          "checks": [
+            {
+              "name": "Citation validation",
+              "status": "pass",
+              "detail": "2 citation(s) map to retrieved passages."
+            },
+            {
+              "name": "Claim grounding",
+              "status": "pass",
+              "detail": "Every answer sentence is supported by a cited passage (5 claim(s))."
+            },
+            {
+              "name": "Numeric consistency",
+              "status": "pass",
+              "detail": "Percentages, dates, and amounts in the answer appear in the cited passages near the same rule terms."
+            },
+            {
+              "name": "Evidence coverage",
+              "status": "pass",
+              "detail": "The grounded answer covers 100% of the question's key terms (threshold 50%)."
+            },
+            {
+              "name": "Conflict scan",
+              "status": "pass",
+              "detail": "No contradiction found among matching passages."
+            }
+          ],
+          "corrections": [],
+          "conflicts": []
+        },
+        "duration_ms": 56
+      }
+    ],
+    "elapsed_ms": 70,
+    "generation": "extractive",
+    "retrieved_count": 8
+  }
+}

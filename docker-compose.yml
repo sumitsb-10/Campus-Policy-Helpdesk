@@ -1,0 +1,24 @@
+services:
+  helpdesk:
+    build: .
+    image: campus-policy-helpdesk:latest
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8000}:8000"
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-offline}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.1}
+      CHROMA_PERSIST_DIR: /app/chroma_db
+      AUTOLOAD_SAMPLES: ${AUTOLOAD_SAMPLES:-true}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-25}
+      ANONYMIZED_TELEMETRY: "false"
+    volumes:
+      - helpdesk_chroma:/app/chroma_db
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+volumes:
+  helpdesk_chroma:

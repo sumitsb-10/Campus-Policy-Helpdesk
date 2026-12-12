@@ -1,0 +1,149 @@
+{
+  "id": "reviewer_correction",
+  "label": "Reviewer correction -- fabricated fee removed",
+  "simulated": true,
+  "demo_note": "Demonstration: the Policy Agent draft was deliberately seeded with a fabricated Rs. 500 fine. The Review Agent checked it against the indexed handbook and removed it.",
+  "result": {
+    "query": "What is the minimum attendance requirement?",
+    "domain": "attendance",
+    "secondary_domains": [],
+    "answer": "• A minimum of 75% attendance is mandatory for all students. [1]",
+    "citations": [
+      {
+        "doc_name": "Circular_Attendance_Mandatory_August_2025",
+        "page": "1",
+        "text": "Clarification on the minimum attendance requirement\nWith reference to Circular CMRIT/ACAD/2025/17 dated 10 July 2025, it is clarified that the minimum attendance requirement of 75% prescribed in the CMRIT Information Handbook 2024-25 remains in force for all students, including final-year students.\nThe earlier circular is kept in abeyance pending review by the Academic Council.\nStudents falling below 75% may apply for condonation only on documented medical grounds.\nIn no case shall attendance below 65% be condoned.\nClass coordinators shall display the updated attendance statement on the notice board every fortnight.\n(Dr. A.\nUsha Bala) Principal"
+      }
+    ],
+    "verdict": "corrected",
+    "needs_human_review": false,
+    "confidence": 0.78,
+    "review_notes": [
+      "The reviewer corrected the draft by removing or re-citing statements that the retrieved evidence did not support."
+    ],
+    "corrections": [
+      "Removed unsupported statement: \"Students with attendance below 75% must pay a late fine of Rs. 500 per day.\"."
+    ],
+    "conflicts": [],
+    "checks": [
+      {
+        "name": "Citation validation",
+        "status": "pass",
+        "detail": "1 citation(s) map to retrieved passages."
+      },
+      {
+        "name": "Claim grounding",
+        "status": "warning",
+        "detail": "1 claim(s) verified; 1 unsupported claim(s) removed."
+      },
+      {
+        "name": "Numeric consistency",
+        "status": "pass",
+        "detail": "Percentages, dates, and amounts in the answer appear in the cited passages near the same rule terms."
+      },
+      {
+        "name": "Evidence coverage",
+        "status": "pass",
+        "detail": "The grounded answer covers 100% of the question's key terms (threshold 50%)."
+      },
+      {
+        "name": "Conflict scan",
+        "status": "pass",
+        "detail": "No contradiction found among matching passages."
+      }
+    ],
+    "trace": [
+      {
+        "agent": "Query Agent",
+        "role": "Understands the request and routes it to the right policy domain",
+        "status": "completed",
+        "summary": "Classified the request as 'attendance' (confidence 0.92).",
+        "details": {
+          "domain": "attendance",
+          "secondary_domains": [],
+          "keywords": [
+            "attendance"
+          ],
+          "search_query": "What is the minimum attendance requirement? minimum attendance percentage mandatory condonation detention",
+          "reasoning": "Matched attendance terms: attendance, minimum attendance, attendance requirement."
+        },
+        "duration_ms": 0
+      },
+      {
+        "agent": "Policy Agent",
+        "role": "Retrieves and interprets the governing rules from the documents",
+        "status": "warning",
+        "summary": "Produced a seeded draft containing one fabricated fine for this demonstration; the reviewer must catch it.",
+        "details": {
+          "retrieved": [
+            {
+              "chunk_id": "082ece469926f119",
+              "doc_name": "Circular_Attendance_Mandatory_August_2025",
+              "page": "1",
+              "preview": "Clarification on the minimum attendance requirement\nWith reference to Circular CMRIT/ACAD/2025/17 dated 10 July 2025, it is clarified that the minimum attendance requirement of 75% prescribed in the CMRIT Information Handbook 2024-25 remain",
+              "score": 0.94,
+              "vector_score": 0.9,
+              "lexical_score": 0.82,
+              "domains": [
+                "attendance"
+              ]
+            }
+          ],
+          "generation": "simulated",
+          "draft_confidence": 0.78,
+          "citations": 1
+        },
+        "duration_ms": 0
+      },
+      {
+        "agent": "Review Agent",
+        "role": "Audits citations, detects conflicts, and protects against unsupported answers",
+        "status": "corrected",
+        "summary": "Reviewer removed 1 unsupported statement(s) and released only grounded claims.",
+        "details": {
+          "verdict": "corrected",
+          "needs_human_review": false,
+          "coverage": 1.0,
+          "confidence": 0.78,
+          "checks": [
+            {
+              "name": "Citation validation",
+              "status": "pass",
+              "detail": "1 citation(s) map to retrieved passages."
+            },
+            {
+              "name": "Claim grounding",
+              "status": "warning",
+              "detail": "1 claim(s) verified; 1 unsupported claim(s) removed."
+            },
+            {
+              "name": "Numeric consistency",
+              "status": "pass",
+              "detail": "Percentages, dates, and amounts in the answer appear in the cited passages near the same rule terms."
+            },
+            {
+              "name": "Evidence coverage",
+              "status": "pass",
+              "detail": "The grounded answer covers 100% of the question's key terms (threshold 50%)."
+            },
+            {
+              "name": "Conflict scan",
+              "status": "pass",
+              "detail": "No contradiction found among matching passages."
+            }
+          ],
+          "corrections": [
+            "Removed unsupported statement: \"Students with attendance below 75% must pay a late fine of Rs. 500 per day.\"."
+          ],
+          "conflicts": []
+        },
+        "duration_ms": 1
+      }
+    ],
+    "elapsed_ms": 1,
+    "generation": "simulated",
+    "retrieved_count": 1,
+    "simulated": true,
+    "demo_note": "The Policy Agent draft was deliberately seeded with a fabricated Rs. 500 fine. The Review Agent removed it."
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "id": "verified_exams",
+  "label": "Verified answer with citations -- revaluation window and fee",
+  "result": {
+    "query": "What is the revaluation window and fee for an exam?",
+    "domain": "exams",
+    "secondary_domains": [
+      "fees"
+    ],
+    "answer": "• The fee is Rs. 500 per subject for revaluation and Rs. 200 per subject for re-totalling. [1]\n• Revaluation is not permitted for practical examinations, internal assessments, or project viva. [1]\n• In order to be able to write the examinations, students must pay the Exam fee by the stipulated time. [2]\n• A photocopy of the answer script may be obtained on request after the revaluation window closes. [1]\n• Students may apply for revaluation or re-totalling within seven working days from the date of publication of results. [1]",
+    "citations": [
+      {
+        "doc_name": "Circular_Examination_Revaluation_2025",
+        "page": "1",
+        "text": "Revaluation and re-totalling of end-semester answer scripts Students may apply for revaluation or re-totalling within seven working days from the date of publication of results. The fee is Rs. 500 per subject for revaluation and Rs. 200 per subject for re-totalling. Re-totalling is permitted only for arithmetic errors. Revaluation is available for descriptive theory papers. Revised results will be declared within 21 days of the last date of application. Revaluation is not permitted for practical examinations, internal assessments, or project viva. A photocopy of the answer script may be obtained on request after the revaluation window closes. Marks once revised are final. (Controller of Examinations)"
+      },
+      {
+        "doc_name": "CMRIT_Information_Handbook_2024-25",
+        "page": "41",
+        "text": "In order to be able to write the examinations, students must pay the Exam fee by the stipulated time. Aprons should be worn in labs, and shoes should be worn in Workshops and BEEE labs Renewal of Library Books should be done on time in order to avoid late fees. Students can only leave campus early with written or telephonic permission from parents and approval from the class coordinator. Points to remember: Application form should be read and duly signed by the parent Register your emergency contact numbers and address with the faculty member in charge of your class and the department head. Please notify the Class In-Charge immediately if your address or phone number changes. A parent should visit the college once a month to monitor the performance and behaviour of their child."
+      }
+    ],
+    "verdict": "verified",
+    "needs_human_review": false,
+    "confidence": 0.41,
+    "review_notes": [
+      "All answer statements are supported by the cited evidence."
+    ],
+    "corrections": [],
+    "conflicts": [],
+    "checks": [
+      {
+        "name": "Citation validation",
+        "status": "pass",
+        "detail": "2 citation(s) map to retrieved passages."
+      },
+      {
+        "name": "Claim grounding",
+        "status": "pass",
+        "detail": "Every answer sentence is supported by a cited passage (5 claim(s))."
+      },
+      {
+        "name": "Numeric consistency",
+        "status": "pass",
+        "detail": "Percentages, dates, and amounts in the answer appear in the cited passages near the same rule terms."
+      },
+      {
+        "name": "Evidence coverage",
+        "status": "pass",
+        "detail": "The grounded answer covers 100% of the question's key terms (threshold 50%)."
+      },
+      {
+        "name": "Conflict scan",
+        "status": "pass",
+        "detail": "No contradiction found among matching passages."
+      }
+    ],
+    "trace": [
+      {
+        "agent": "Query Agent",
+        "role": "Understands the request and routes it to the right policy domain",
+        "status": "completed",
+        "summary": "Classified the request as 'exams' (confidence 0.73).",
+        "details": {
+          "domain": "exams",
+          "secondary_domains": [
+            "fees"
+          ],
+          "keywords": [
+            "revaluation",
+            "window",
+            "fee",
+            "exam"
+          ],
+          "search_query": "What is the revaluation window and fee for an exam? examination revaluation results marks pass criteria credits",
+          "reasoning": "Matched exams terms: exam, revaluation. Secondary domain hints: fees."
+        },
+        "duration_ms": 0
+      },
+      {
+        "agent": "Policy Agent",
+        "role": "Retrieves and interprets the governing rules from the documents",
+        "status": "completed",
+        "summary": "Retrieved 8 passage(s) and drafted an answer from 2 cited passage(s) (extractive mode).",
+        "details": {
+          "retrieved": [
+            {
+              "chunk_id": "bbec3b479c19cc38",
+              "doc_name": "Circular_Examination_Revaluation_2025",
+              "page": "1",
+              "preview": "Revaluation and re-totalling of end-semester answer scripts\nStudents may apply for revaluation or re-totalling within seven working days from the date of publication of results.\nThe fee is Rs. 500 per subject for revaluation and Rs. 200 per",
+              "score": 0.4185,
+              "vector_score": 0.2654,
+              "lexical_score": 0.56,
+              "domains": [
+                "exams",
+                "fees"
+              ]
+            },
+            {
+              "chunk_id": "c6df37e72605ec73",
+              "doc_name": "CMRIT_Information_Handbook_2024-25",
+              "page": "39",
+              "preview": "Gate Pass:\nStudents are required to remain in their respective classrooms until the completion of college hours.\nIf they need to leave early, they must obtain a gate pass, duly signed by the concerned HOD and the Principal.\nBonafide Certifi",
+              "score": 0.2856,
+              "vector_score": 0.1901,
+              "lexical_score": 0.32,
+              "domains": [
+                "exams",
+                "scholarship",
+                "fees"
+              ]
+            },
+            {
+              "chunk_id": "5a019d7c352e76a7",
+              "doc_name": "CMRIT_Information_Handbook_2024-25",
+              "page": "39",
+              "preview": "Scholarships:\nAll SC, ST, BC, and EBC students can apply for scholarships, subject to fulfillment of the annual income criteria.\nAdditionally, the Institution provides merit scholarships to deserving students.\ne-Notice / Notice Board:\nStude",
+              "score": 0.2767,
+              "vector_score": 0.1657,
+              "lexical_score": 0.34,
+              "domains": [
+                "exams",
+                "scholarship"
+              ]
+            },
+            {
+              "chunk_id": "1eee5d24bb7622af",
+              "doc_name": "CMRIT_Information_Handbook_2024-25",
+              "page": "41",
+              "preview": "In order to be able to write the examinations, students must pay the Exam fee by the stipulated time.\nAprons should be worn in labs, and shoes should be worn in Workshops and BEEE labs Renewal of Library Books should be done on time in orde",
+              "score": 0.2467,
+              "vector_score": 0.1949,
+              "lexical_score": 0.2,
+              "domains": [
+                "exams",
+                "library",
+                "fees"
+              ]
+            },
+            {
+              "chunk_id": "02053b7baa9db966",
+              "doc_name": "VIT_BTech_IT_Curriculum_2019-20",
+              "page": "37",
+              "preview": "3.\nConduct experiments / Design and Analysis / solution iterations and document the results.\n4.\nPerform error analysis / benchmarking / costing 5.\nSynthesise the results and arrive at scientific conclusions / products / solution 6.\nDocument",
+              "score": 0.2426,
+              "vector_score": 0.167,
+              "lexical_score": 0.24,
+              "domains": [
+                "exams"
+              ]
+            },
+            {
+              "chunk_id": "ae4e394a2a94703f",
+              "doc_name": "CMRIT_Information_Handbook_2024-25",
+              "page": "41",
+              "preview": "Do not litter plastic on the campus Do not leave the campus before the stipulated time.\nUse only polite and courteous language with faculty and students, preferably in English.\nBe punctual and regular in attending classes.\nA minimum of 75 %",
+              "score": 0.2405,
+              "vector_score": 0.1854,
+              "lexical_score": 0.2,
+              "domains": [
+                "attendance",
+                "exams",
+                "scholarship",
+                "fees",
+                "discipline"
+              ]
+            }
+          ],
+          "generation": "extractive",
+          "draft_confidence": 0.41,
+          "citations": 2
+        },
+        "duration_ms": 10
+      },
+      {
+        "agent": "Review Agent",
+        "role": "Audits citations, detects conflicts, and protects against unsupported answers",
+        "status": "verified",
+        "summary": "All claims are grounded in the cited evidence.",
+        "details": {
+          "verdict": "verified",
+          "needs_human_review": false,
+          "coverage": 1.0,
+          "confidence": 0.41,
+          "checks": [
+            {
+              "name": "Citation validation",
+              "status": "pass",
+              "detail": "2 citation(s) map to retrieved passages."
+            },
+            {
+              "name": "Claim grounding",
+              "status": "pass",
+              "detail": "Every answer sentence is supported by a cited passage (5 claim(s))."
+            },
+            {
+              "name": "Numeric consistency",
+              "status": "pass",
+              "detail": "Percentages, dates, and amounts in the answer appear in the cited passages near the same rule terms."
+            },
+            {
+              "name": "Evidence coverage",
+              "status": "pass",
+              "detail": "The grounded answer covers 100% of the question's key terms (threshold 50%)."
+            },
+            {
+              "name": "Conflict scan",
+              "status": "pass",
+              "detail": "No contradiction found among matching passages."
+            }
+          ],
+          "corrections": [],
+          "conflicts": []
+        },
+        "duration_ms": 145
+      }
+    ],
+    "elapsed_ms": 157,
+    "generation": "extractive",
+    "retrieved_count": 8
+  }
+}

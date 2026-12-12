@@ -1,0 +1,149 @@
+{
+  "generated_at": "2026-12-12T01:54:23+00:00",
+  "health": {
+    "status": "ok",
+    "version": "1.0.0",
+    "documents": 8,
+    "chunks": 728,
+    "offline_capable": true,
+    "embedding": "hashed-tf-v1",
+    "llm": {
+      "provider": "offline",
+      "model": "llama3.1",
+      "available": false,
+      "label": "offline extractive (no LLM)"
+    }
+  },
+  "documents": {
+    "ok": true,
+    "documents": [
+      {
+        "doc_name": "CMRIT_Information_Handbook_2024-25",
+        "chunks": 83,
+        "pages": 38,
+        "domains": [
+          "attendance",
+          "discipline",
+          "exams",
+          "fees",
+          "hostel",
+          "library",
+          "scholarship"
+        ]
+      },
+      {
+        "doc_name": "Circular_Attendance_Mandatory_August_2025",
+        "chunks": 1,
+        "pages": 1,
+        "domains": [
+          "attendance",
+          "exams"
+        ]
+      },
+      {
+        "doc_name": "Circular_Attendance_Relaxation_July_2025",
+        "chunks": 2,
+        "pages": 1,
+        "domains": [
+          "attendance",
+          "exams"
+        ]
+      },
+      {
+        "doc_name": "Circular_Examination_Revaluation_2025",
+        "chunks": 1,
+        "pages": 1,
+        "domains": [
+          "exams",
+          "fees"
+        ]
+      },
+      {
+        "doc_name": "Circular_Hostel_Leave_2025",
+        "chunks": 1,
+        "pages": 1,
+        "domains": [
+          "hostel"
+        ]
+      },
+      {
+        "doc_name": "Circular_Library_Access_2025",
+        "chunks": 2,
+        "pages": 1,
+        "domains": [
+          "discipline",
+          "fees",
+          "library",
+          "scholarship"
+        ]
+      },
+      {
+        "doc_name": "Circular_Scholarship_Deadlines_2025",
+        "chunks": 1,
+        "pages": 1,
+        "domains": [
+          "exams",
+          "scholarship"
+        ]
+      },
+      {
+        "doc_name": "VIT_BTech_IT_Curriculum_2019-20",
+        "chunks": 637,
+        "pages": 227,
+        "domains": [
+          "discipline",
+          "exams",
+          "fees",
+          "hostel",
+          "library",
+          "scholarship"
+        ]
+      }
+    ],
+    "total_chunks": 728
+  },
+  "verdicts": {
+    "verified_library": {
+      "verdict": "verified",
+      "needs_human_review": false,
+      "citations": 2,
+      "corrections": 0,
+      "conflicts": 0
+    },
+    "verified_scholarship": {
+      "verdict": "verified",
+      "needs_human_review": false,
+      "citations": 2,
+      "corrections": 0,
+      "conflicts": 0
+    },
+    "verified_exams": {
+      "verdict": "verified",
+      "needs_human_review": false,
+      "citations": 2,
+      "corrections": 0,
+      "conflicts": 0
+    },
+    "conflict_attendance": {
+      "verdict": "conflict",
+      "needs_human_review": true,
+      "citations": 3,
+      "corrections": 0,
+      "conflicts": 1
+    },
+    "unanswerable_hostel_fee": {
+      "verdict": "insufficient_evidence",
+      "needs_human_review": true,
+      "citations": 0,
+      "corrections": 0,
+      "conflicts": 0
+    },
+    "reviewer_correction": {
+      "verdict": "corrected",
+      "needs_human_review": false,
+      "citations": 1,
+      "corrections": 1,
+      "conflicts": 0
+    }
+  }
+}

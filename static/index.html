@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Campus Policy Helpdesk — multi-agent RAG answers from college handbooks and circulars, with citations and human-review escalation.">
+  <title>Campus Policy Helpdesk</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Documents and pipeline">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M5 8.5A3.5 3.5 0 0 1 8.5 5H16v22H8.5A3.5 3.5 0 0 1 5 23.5v-15Z" stroke="currentColor" stroke-width="2"/>
+            <path d="M27 8.5A3.5 3.5 0 0 0 23.5 5H16v22h7.5a3.5 3.5 0 0 0 3.5-3.5v-15Z" stroke="currentColor" stroke-width="2"/>
+            <path d="m19.5 13 2 2 3.5-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <p class="brand-name">Campus Policy Helpdesk</p>
+          <p class="brand-sub">Grounded answers from official documents</p>
+        </div>
+      </div>
+
+      <section class="panel library-panel">
+        <div class="panel-heading">
+          <h2>Document library</h2>
+          <span class="count-pill" id="doc-count">—</span>
+        </div>
+
+        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload PDF documents">
+          <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 16V4m0 0 4 4m-4-4L8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span><strong>Upload handbooks or circulars</strong></span>
+          <span class="dropzone-sub">Drop PDFs here, or click to browse · max 25 MB each</span>
+          <input id="file-input" type="file" accept="application/pdf,.pdf" multiple hidden>
+        </div>
+        <p class="upload-status" id="upload-status" role="status" hidden></p>
+
+        <ul class="document-list" id="document-list" aria-live="polite">
+          <li class="document-empty">Loading document index…</li>
+        </ul>
+
+        <div class="library-actions">
+          <button class="btn btn-subtle" id="load-samples" type="button">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2v3m0 10v3M2 10h3m10 0h3M4.3 4.3l2.1 2.1m7.2 7.2 2.1 2.1m0-11.4-2.1 2.1m-7.2 7.2-2.1 2.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            Sample corpus
+          </button>
+          <button class="btn btn-ghost" id="reset-index" type="button">Clear index</button>
+        </div>
+      </section>
+
+      <section class="panel pipeline-panel">
+        <div class="panel-heading">
+          <h2>How it works</h2>
+          <span class="mini-badge">3 agents</span>
+        </div>
+        <ol class="pipeline">
+          <li>
+            <span class="pipeline-number">1</span>
+            <div><strong>Query Agent</strong><p>Routes the question to the right policy domain.</p></div>
+          </li>
+          <li>
+            <span class="pipeline-number">2</span>
+            <div><strong>Policy Agent</strong><p>Retrieves passages and drafts an evidence-backed answer.</p></div>
+          </li>
+          <li>
+            <span class="pipeline-number">3</span>
+            <div><strong>Review Agent</strong><p>Checks every claim, prunes unsupported text, and escalates conflicts.</p></div>
+          </li>
+        </ol>
+      </section>
+
+      <div class="sidebar-footer">
+        <span class="status-dot" id="health-dot" aria-hidden="true"></span>
+        <span id="provider-label">Checking pipeline…</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Policy assistant</p>
+          <h1>Ask the handbook</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" id="new-chat" type="button">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 4h12v9H9l-4 3v-3H4V4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            New conversation
+          </button>
+          <a class="btn btn-ghost" href="/docs" target="_blank" rel="noreferrer">API docs</a>
+        </div>
+      </header>
+
+      <section class="demo-bar" aria-label="Demo scenarios">
+        <span class="demo-label">Try a scenario</span>
+        <div class="demo-chips" id="demo-chips">
+          <span class="skeleton-chip"></span>
+          <span class="skeleton-chip"></span>
+          <span class="skeleton-chip"></span>
+        </div>
+      </section>
+
+      <section class="chat" id="chat" aria-live="polite"></section>
+
+      <div class="composer-wrap">
+        <form class="composer" id="query-form">
+          <label class="sr-only" for="query-input">Ask a policy question</label>
+          <textarea id="query-input" rows="1" maxlength="2000" placeholder="Ask about attendance, library, scholarships, exams, hostel…" autocomplete="off"></textarea>
+          <button class="send-button" id="send-button" type="submit" aria-label="Send question">
+            <svg class="send-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m4 12 16-8-6 16-2.5-6.5L4 12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+        <p class="composer-hint">Answers are grounded in the indexed PDFs. Missing or contradictory evidence is escalated to a human instead of being invented.</p>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <noscript><p class="noscript">This helpdesk needs JavaScript enabled.</p></noscript>
+</body>
+</html>

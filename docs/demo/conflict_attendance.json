@@ -1,0 +1,275 @@
+{
+  "id": "conflict_attendance",
+  "label": "Conflicting circulars -- Review Agent escalates",
+  "result": {
+    "query": "What is the minimum attendance required for final-year students?",
+    "domain": "attendance",
+    "secondary_domains": [],
+    "answer": "• With reference to Circular CMRIT/ACAD/2025/17 dated 10 July 2025, it is clarified that the minimum attendance requirement of 75% prescribed in the CMRIT Information Handbook 2024-25 remains in force for all students, including final-year students. [1]\n• In partial modification of the attendance requirement stated in the CMRIT Information Handbook 2024-25, it is notified that final-year B.Tech students (2022-2026 batch) may be permitted a minimum attendance of 70% in the current semester, provided the absence is attributable to placement training, internship interviews, or campus recruitment drives. [2]\n• In no case shall attendance below 65% be condoned. [1]\n• A minimum of 75% of Attendance is mandatory Students must wear their identity cards. [3]\n• Class coordinators shall display the updated attendance statement on the notice board every fortnight. [1]\n\n⚠ Conflicting evidence: the documents state different rules on this topic. Please treat this answer as provisional and obtain human confirmation.",
+    "citations": [
+      {
+        "doc_name": "Circular_Attendance_Mandatory_August_2025",
+        "page": "1",
+        "text": "Clarification on the minimum attendance requirement With reference to Circular CMRIT/ACAD/2025/17 dated 10 July 2025, it is clarified that the minimum attendance requirement of 75% prescribed in the CMRIT Information Handbook 2024-25 remains in force for all students, including final-year students. The earlier circular is kept in abeyance pending review by the Academic Council. Students falling below 75% may apply for condonation only on documented medical grounds. In no case shall attendance below 65% be condoned. Class coordinators shall display the updated attendance statement on the notice board every fortnight. (Dr. A. Usha Bala) Principal"
+      },
+      {
+        "doc_name": "Circular_Attendance_Relaxation_July_2025",
+        "page": "1",
+        "text": "Attendance relaxation for final-year students during placement season In partial modification of the attendance requirement stated in the CMRIT Information Handbook 2024-25, it is notified that final-year B.Tech students (2022-2026 batch) may be permitted a minimum attendance of 70% in the current semester, provided the absence is attributable to placement training, internship interviews, or campus recruitment drives. Such relaxation requires the prior recommendation of the Training and Placement Officer and the approval of the Head of the Department. The relaxation does not apply to laboratory courses. No further condonation below 70% shall be considered. Students availing this relaxation must submit supporting documents to the class coordinator within seven days of the absence. (Dr. A."
+      },
+      {
+        "doc_name": "CMRIT_Information_Handbook_2024-25",
+        "page": "41",
+        "text": "Do not litter plastic on the campus Do not leave the campus before the stipulated time. Use only polite and courteous language with faculty and students, preferably in English. Be punctual and regular in attending classes. A minimum of 75% of Attendance is mandatory Students must wear their identity cards. Leaves can be requested with prior notification to the class coordinator. College Transport users should carry their bus passes every day. The students are expected to submit all assignments and take up tests and examinations as per the norm. In order to be able to write the examinations, students must pay the Exam fee by the stipulated time."
+      }
+    ],
+    "verdict": "conflict",
+    "needs_human_review": true,
+    "confidence": 0.35,
+    "review_notes": [
+      "Conflicting policies were found in the uploaded documents. The answer shows both sides, but a human must decide which rule applies."
+    ],
+    "corrections": [],
+    "conflicts": [
+      {
+        "topic": "Minimum attendance requirement",
+        "summary": "3 documents state different rules for minimum attendance requirement. A human should confirm which policy currently applies.",
+        "values": [
+          {
+            "value": "75%",
+            "doc_name": "CMRIT_Information_Handbook_2024-25",
+            "page": "41",
+            "excerpt": "A minimum of 75 % of Attendance is mandatory Students must wear their identity cards."
+          },
+          {
+            "value": "65% / 75%",
+            "doc_name": "Circular_Attendance_Mandatory_August_2025",
+            "page": "1",
+            "excerpt": "Clarification on the minimum attendance requirement"
+          },
+          {
+            "value": "70%",
+            "doc_name": "Circular_Attendance_Relaxation_July_2025",
+            "page": "1",
+            "excerpt": "Attendance relaxation for final-year students during placement season"
+          }
+        ],
+        "severity": "high"
+      }
+    ],
+    "checks": [
+      {
+        "name": "Citation validation",
+        "status": "pass",
+        "detail": "3 citation(s) map to retrieved passages."
+      },
+      {
+        "name": "Claim grounding",
+        "status": "pass",
+        "detail": "Every answer sentence is supported by a cited passage (5 claim(s))."
+      },
+      {
+        "name": "Numeric consistency",
+        "status": "pass",
+        "detail": "Percentages, dates, and amounts in the answer appear in the cited passages near the same rule terms."
+      },
+      {
+        "name": "Evidence coverage",
+        "status": "pass",
+        "detail": "The grounded answer covers 100% of the question's key terms (threshold 50%)."
+      },
+      {
+        "name": "Conflict scan",
+        "status": "warning",
+        "detail": "1 conflicting rule set(s) found across documents."
+      }
+    ],
+    "trace": [
+      {
+        "agent": "Query Agent",
+        "role": "Understands the request and routes it to the right policy domain",
+        "status": "completed",
+        "summary": "Classified the request as 'attendance' (confidence 0.76).",
+        "details": {
+          "domain": "attendance",
+          "secondary_domains": [],
+          "keywords": [
+            "attendance",
+            "final",
+            "year"
+          ],
+          "search_query": "What is the minimum attendance required for final-year students? minimum attendance percentage mandatory condonation detention",
+          "reasoning": "Matched attendance terms: attendance, minimum attendance."
+        },
+        "duration_ms": 0
+      },
+      {
+        "agent": "Policy Agent",
+        "role": "Retrieves and interprets the governing rules from the documents",
+        "status": "completed",
+        "summary": "Retrieved 8 passage(s) and drafted an answer from 3 cited passage(s) (extractive mode).",
+        "details": {
+          "retrieved": [
+            {
+              "chunk_id": "082ece469926f119",
+              "doc_name": "Circular_Attendance_Mandatory_August_2025",
+              "page": "1",
+              "preview": "Clarification on the minimum attendance requirement\nWith reference to Circular CMRIT/ACAD/2025/17 dated 10 July 2025, it is clarified that the minimum attendance requirement of 75% prescribed in the CMRIT Information Handbook 2024-25 remain",
+              "score": 0.5044,
+              "vector_score": 0.3676,
+              "lexical_score": 0.6156,
+              "domains": [
+                "attendance",
+                "exams"
+              ]
+            },
+            {
+              "chunk_id": "abc29af6b964f74a",
+              "doc_name": "Circular_Attendance_Relaxation_July_2025",
+              "page": "1",
+              "preview": "Attendance relaxation for final-year students during placement season\nIn partial modification of the attendance requirement stated in the CMRIT Information Handbook 2024-25, it is notified that final-year B.Tech students (2022-2026 batch) m",
+              "score": 0.4752,
+              "vector_score": 0.3227,
+              "lexical_score": 0.6156,
+              "domains": [
+                "attendance",
+                "exams"
+              ]
+            },
+            {
+              "chunk_id": "ae4e394a2a94703f",
+              "doc_name": "CMRIT_Information_Handbook_2024-25",
+              "page": "41",
+              "preview": "Do not litter plastic on the campus Do not leave the campus before the stipulated time.\nUse only polite and courteous language with faculty and students, preferably in English.\nBe punctual and regular in attending classes.\nA minimum of 75 %",
+              "score": 0.3345,
+              "vector_score": 0.2259,
+              "lexical_score": 0.3933,
+              "domains": [
+                "attendance",
+                "exams",
+                "scholarship",
+                "fees",
+                "discipline"
+              ]
+            },
+            {
+              "chunk_id": "fd0d9e038e117bfb",
+              "doc_name": "CMRIT_Information_Handbook_2024-25",
+              "page": "39",
+              "preview": "Mr. Praveen Kumar Ramineni Administrative Officer Phone No:\n+91 8008557612\nMr. K.S.S.\nPrasad Accounts Officer Phone No:\n+91 8008557621\nMr. P.\nNarsinga Rao Scholarship Incharge Phone No:\n+91 8008557622\nThe following are the specifications an",
+              "score": 0.2149,
+              "vector_score": 0.1894,
+              "lexical_score": 0.2622,
+              "domains": [
+                "exams",
+                "scholarship",
+                "fees",
+                "discipline"
+              ]
+            },
+            {
+              "chunk_id": "77ac8c26a3fe2a81",
+              "doc_name": "CMRIT_Information_Handbook_2024-25",
+              "page": "39",
+              "preview": "Online Academic Report:\nThe online report of a student’s performance in Mid Exams, Semester Exams, and End Exams is available for students and their parents to access for regular appraisal.\nAttendance Information:\nParents/guardians can acce",
+              "score": 0.2107,
+              "vector_score": 0.1766,
+              "lexical_score": 0.1311,
+              "domains": [
+                "attendance",
+                "exams"
+              ]
+            },
+            {
+              "chunk_id": "c82d52541bd6340a",
+              "doc_name": "VIT_BTech_IT_Curriculum_2019-20",
+              "page": "34",
+              "preview": "ITE1902 Industrial Internship L T P J C 0 0 0 0 1 Pre-requisite Completion of minimum of Two semesters\nCourse Objectives:\nThe course is designed so as to expose the students to industry environment and to take up on- site assignment as trai",
+              "score": 0.1997,
+              "vector_score": 0.2366,
+              "lexical_score": 0.1311,
+              "domains": [
+                "exams"
+              ]
+            }
+          ],
+          "generation": "extractive",
+          "draft_confidence": 0.42,
+          "citations": 3
+        },
+        "duration_ms": 10
+      },
+      {
+        "agent": "Review Agent",
+        "role": "Audits citations, detects conflicts, and protects against unsupported answers",
+        "status": "escalated",
+        "summary": "Conflicting documents detected; escalated for human review.",
+        "details": {
+          "verdict": "conflict",
+          "needs_human_review": true,
+          "coverage": 1.0,
+          "confidence": 0.35,
+          "checks": [
+            {
+              "name": "Citation validation",
+              "status": "pass",
+              "detail": "3 citation(s) map to retrieved passages."
+            },
+            {
+              "name": "Claim grounding",
+              "status": "pass",
+              "detail": "Every answer sentence is supported by a cited passage (5 claim(s))."
+            },
+            {
+              "name": "Numeric consistency",
+              "status": "pass",
+              "detail": "Percentages, dates, and amounts in the answer appear in the cited passages near the same rule terms."
+            },
+            {
+              "name": "Evidence coverage",
+              "status": "pass",
+              "detail": "The grounded answer covers 100% of the question's key terms (threshold 50%)."
+            },
+            {
+              "name": "Conflict scan",
+              "status": "warning",
+              "detail": "1 conflicting rule set(s) found across documents."
+            }
+          ],
+          "corrections": [],
+          "conflicts": [
+            {
+              "topic": "Minimum attendance requirement",
+              "summary": "3 documents state different rules for minimum attendance requirement. A human should confirm which policy currently applies.",
+              "values": [
+                {
+                  "value": "75%",
+                  "doc_name": "CMRIT_Information_Handbook_2024-25",
+                  "page": "41",
+                  "excerpt": "A minimum of 75 % of Attendance is mandatory Students must wear their identity cards."
+                },
+                {
+                  "value": "65% / 75%",
+                  "doc_name": "Circular_Attendance_Mandatory_August_2025",
+                  "page": "1",
+                  "excerpt": "Clarification on the minimum attendance requirement"
+                },
+                {
+                  "value": "70%",
+                  "doc_name": "Circular_Attendance_Relaxation_July_2025",
+                  "page": "1",
+                  "excerpt": "Attendance relaxation for final-year students during placement season"
+                }
+              ],
+              "severity": "high"
+            }
+          ]
+        },
+        "duration_ms": 51
+      }
+    ],
+    "elapsed_ms": 63,
+    "generation": "extractive",
+    "retrieved_count": 8
+  }
+}
