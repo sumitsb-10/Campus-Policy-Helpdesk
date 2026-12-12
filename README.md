@@ -1,372 +1,77 @@
-# Campus Policy Helpdesk
+<div align="center">
 
-A multi-agent RAG assistant for college handbooks and circulars. Upload PDFs, ask
-a policy question, and get an answer that either cites the exact document and
-page or is escalated to a human — never invented.
+# 🎓 Campus Policy Helpdesk
 
-The demo corpus exercises four outcomes end to end:
+**A verifiable multi-agent RAG assistant for college handbooks and circulars.**  
+*Upload PDFs, ask a policy question, and get an answer grounded in exact document citations—or escalated to a human. Never invented.*
 
-| Outcome | Example question | Result |
-|---------|------------------|--------|
-| Grounded answer | "What are the library timings and the late fee for books?" | `verified`, 2 citations |
-| Conflicting rules | "What is the minimum attendance required for final-year students?" | `conflict`, human review, both rules shown |
-| Unanswerable enquiry | "What is the penalty for late payment of hostel fees?" | `insufficient_evidence`, human review, 0 citations |
-| Reviewer correction | Seeded draft containing a fake Rs. 500 fine | `corrected`, fabricated claim removed |
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector_Store-FF6F00?style=for-the-badge)](https://www.trychroma.com/)
+[![Offline Ready](https://img.shields.io/badge/Mode-Offline_First-2EA44F?style=for-the-badge)](#configuration)
+[![Tests](https://img.shields.io/badge/Tests-43_Passing-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](#tests)
 
-Evidence, including full JSON responses and a readable transcript, is in
-[`docs/DEMO.md`](docs/DEMO.md) and [`docs/demo/`](docs/demo/).
+[Quick Start](#-quick-start) • [Architecture](#%EF%B8%8F-architecture) • [Agent Pipeline](#-why-three-agents) • [API Reference](#-api-reference) • [Docker](#-docker-deployment)
 
-## Why three agents?
+</div>
 
-A single RAG call tends to blur retrieval, drafting, and verification. This
-project makes the handoffs explicit and inspectable:
+---
 
-1. **Query Agent** classifies the question into a policy domain, extracts search
-   terms, and decides which secondary domains to probe.
-2. **Policy Agent** retrieves evidence from ChromaDB and drafts an answer with
-   numbered citations. It is extractive by default so every sentence has a
-   source; an optional LLM can make the prose more natural.
-3. **Review Agent** splits the draft into claims, grounds each claim against the
-   cited passage, checks numeric consistency, measures evidence coverage and
-   subject anchoring, scans for contradictory rules, then verifies, corrects, or
-   escalates.
+## 🎯 Demo Outcomes at a Glance
 
-The UI shows the full trace: classification, retrieved passages, review checks,
-corrections, conflicts, and the final verdict.
+The bundled corpus exercises four end-to-end verification outcomes:
 
-## Architecture
+| Outcome | Example Question | Verdict | Release Behavior |
+| :--- | :--- | :---: | :--- |
+| 🟢 **Grounded Answer** | *"What are the library timings and the late fee for books?"* | `verified` | Released with **2 exact citations** |
+| 🟠 **Conflicting Rules** | *"What is the minimum attendance required for final-year students?"* | `conflict` | **Human review**, both rules surfaced |
+| 🔴 **Unanswerable Enquiry** | *"What is the penalty for late payment of hostel fees?"* | `insufficient_evidence` | **Human review**, **0 citations** released |
+| 🔵 **Reviewer Correction** | *Seeded draft containing a fabricated Rs. 500 fine* | `corrected` | Fabricated claim pruned before release |
+
+> 📂 **Full Evidence:** Inspect complete JSON payloads and a readable transcript in [`docs/DEMO.md`](docs/DEMO.md) and [`docs/demo/`](docs/demo/).
+
+---
+
+## 🧠 Why Three Agents?
+
+A single RAG call tends to blur retrieval, drafting, and verification. This architecture makes every handoff explicit, typed, and inspectable in the UI trace:
+
+1. 🧭 **Query Agent** — Classifies the question into a primary policy domain, extracts search terms, and identifies secondary domains to probe.
+2. 📝 **Policy Agent** — Retrieves evidence from ChromaDB and drafts an answer with numbered citations. Extractive by default so every sentence maps to a source; optionally uses an LLM for natural prose.
+3. 🛡️ **Review Agent** — Splits the draft into atomic claims, verifies grounding against cited passages, checks numeric consistency, measures evidence coverage and subject anchoring, scans for cross-document contradictions, and issues the final release verdict.
+
+### Agent Roles & Handoffs
+
+| Agent | Consumes | Produces | Core Responsibility |
+| :--- | :--- | :--- | :--- |
+| **Query Agent** | User question | `QueryAnalysis` *(domain, secondary domains, keywords, search query, confidence)* | Routes the question and expands institutional policy vocabulary. |
+| **Policy Agent** | `QueryAnalysis` + retrieved chunks | `PolicyDraft` *(answer, citations, source IDs, confidence, generation mode)* | Selects evidence sentences and composes a cited draft. |
+| **Review Agent** | `QueryAnalysis` + `PolicyDraft` + evidence | `ReviewResult` *(verdict, final answer, citations, corrections, conflicts, checks)* | Audits every claim, prunes unsupported text, re-cites, detects conflicts, and escalates. |
+
+> 💡 All handoffs are serialized in `result.trace` and rendered live in the **"Agent collaboration"** panel of the web UI.
+
+---
+
+## 🏗️ Architecture
 
 ```mermaid
 flowchart LR
-    U[Browser UI<br/>HTML / CSS / JS] -->|PDF upload| API[FastAPI]
-    U -->|question| API
-    API --> ING[PDF ingestion<br/>PyMuPDF · cleanup · chunking]
-    ING --> VS[(ChromaDB<br/>persistent local store)]
-    API --> Q[Query Agent<br/>domain + keywords]
-    Q -->|analysis| P[Policy Agent<br/>retrieve + draft]
-    P <-->|evidence / citations| VS
-    LLM[Optional<br/>OpenAI or Ollama] -.->|fluent drafting| P
-    P -->|draft + citations| R[Review Agent<br/>ground · correct · escalate]
-    R -->|verdict + checks + final answer| API
+    U[🌐 Browser UI<br/>HTML / CSS / JS] -->|PDF upload| API[⚡ FastAPI]
+    U -->|Question| API
+    API --> ING[📄 PDF Ingestion<br/>PyMuPDF · Cleanup · Chunking]
+    ING --> VS[(🗄️ ChromaDB<br/>Persistent Local Store)]
+    API --> Q[🧭 Query Agent<br/>Domain + Keywords]
+    Q -->|QueryAnalysis| P[📝 Policy Agent<br/>Retrieve + Draft]
+    P <-->|Evidence / Citations| VS
+    LLM[🤖 Optional LLM<br/>OpenAI or Ollama] -.->|Fluent Drafting| P
+    P -->|PolicyDraft| R[🛡️ Review Agent<br/>Ground · Correct · Escalate]
+    R -->|ReviewResult| API
     API --> U
-```
 
-The orchestrator is a small, explicit Python pipeline in
-[`agents/orchestrator.py`](agents/orchestrator.py). There is no hidden framework
-state: each agent returns a typed result, and the trace is serialized with the
-answer.
-
-## Agent roles and handoffs
-
-| Agent | Consumes | Produces | Responsibility |
-|-------|----------|----------|----------------|
-| **Query Agent** | User question | `QueryAnalysis`: domain, secondary domains, keywords, search query, confidence | Routes the question and expands policy vocabulary. |
-| **Policy Agent** | Analysis + retrieved chunks | `PolicyDraft`: answer, citations, source IDs, confidence, generation mode | Selects evidence sentences and composes a cited draft. |
-| **Review Agent** | Analysis + draft + candidate evidence | `ReviewResult`: verdict, final answer, citations, corrections, conflicts, checks, human-review flag | Audits every claim, prunes unsupported text, re-cites, detects conflicts, escalates. |
-
-Handoffs are visible in the API response (`result.trace`) and in the
-"Agent collaboration" panel in the web UI.
-
-## RAG pipeline
-
-1. **Extract** — PyMuPDF reads each page; the processor normalizes layout noise
-   and repeating page headers, rejoins broken paragraphs, and preserves page
-   numbers.
-2. **Chunk** — 800-character chunks with 150-character overlap, tagged with
-   policy domains (attendance, exams, library, hostel, fees, scholarship,
-   discipline).
-3. **Embed** — `hashed-tf-v1`: a deterministic, dependency-free hashed
-   term-frequency vector. ChromaDB is given explicit embeddings, so no embedding
-   model is downloaded and the app works fully offline.
-4. **Retrieve** — hybrid vector + lexical scoring with a small domain-relevance
-   boost, top 8 passages by default.
-5. **Draft** — the Policy Agent scores sentences, selects up to five grounded
-   claims, favors currency/amount sentences for fee questions, and attaches a
-   citation to each claim. Optional LLM drafting is verified the same way.
-6. **Review** — claim splitting, citation validation, grounding, numeric
-   consistency, aggregate evidence coverage (50% normal, 65% for general
-   questions), subject-anchor checks, and cross-document conflict detection.
-7. **Release** — verified/corrected answers are returned with renumbered
-   citations; conflicts and unsupported enquiries are returned with an explicit
-   escalation and no invented policy.
-
-## Verdicts
-
-| Verdict | Meaning | Human review |
-|---------|---------|--------------|
-| `verified` | Every released claim is grounded in the cited evidence; no conflict found. | No |
-| `corrected` | Unsupported statements were removed or re-cited; the remaining answer is grounded. | No |
-| `conflict` | Two or more documents state contradictory rules. Both sides are shown. | **Yes** |
-| `insufficient_evidence` | The corpus does not support an answer to the question. No citations are released. | **Yes** |
-
-## Quick start
-
-**Requirements:** Python 3.13 (tested; 3.11+ should work), no API key, no
-external model, no Docker.
-
-### Windows PowerShell
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn api.app:app --host 127.0.0.1 --port 8000
-```
-
-### macOS / Linux
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn api.app:app --host 127.0.0.1 --port 8000
-```
-
-Open <http://127.0.0.1:8000>. On first start, `AUTOLOAD_SAMPLES=true` indexes the
-bundled corpus in `sample_documents/` (8 PDFs, 728 chunks on a clean index). You
-can also upload your own text-based PDFs or click **Sample corpus** in the
-sidebar; uploaded PDFs add to the index until you remove them.
-
-- Web UI: <http://127.0.0.1:8000/>
-- OpenAPI docs: <http://127.0.0.1:8000/docs>
-- Health check: <http://127.0.0.1:8000/api/health>
-
-### Replay the demo
-
-With the server running:
-
-```bash
-python scripts/run_demo.py
-```
-
-This runs all six scenarios through the public HTTP API and rewrites
-`docs/demo/transcript.md`, `summary.json`, and the per-scenario JSON files.
-
-## Configuration
-
-Copy `.env.example` to `.env` and edit as needed. `.env` is gitignored; never
-commit real credentials.
-
-| Variable | Default | Purpose |
-|----------|---------|---------|
-| `LLM_PROVIDER` | `offline` | `offline`, `openai`, or `ollama`. Offline uses extractive drafting. |
-| `OPENAI_API_KEY` | unset | Only needed for `LLM_PROVIDER=openai`. |
-| `OPENAI_MODEL` | `gpt-4o-mini` | OpenAI chat model. |
-| `OLLAMA_BASE_URL` | `http://localhost:11434` | Local Ollama endpoint. |
-| `OLLAMA_MODEL` | `llama3.1` | Ollama model name. |
-| `CHROMA_PERSIST_DIR` | `./chroma_db` | Local ChromaDB persistence directory. |
-| `EMBEDDING_MODEL` | `hashed-tf-v1` | Embedding strategy label. |
-| `CHUNK_SIZE` | `800` | Chunk size in characters. |
-| `CHUNK_OVERLAP` | `150` | Chunk overlap in characters. |
-| `TOP_K` | `8` | Passages retrieved per question. |
-| `SAMPLE_DOCUMENTS_DIR` | `./sample_documents` | Bundled corpus location. |
-| `AUTOLOAD_SAMPLES` | `true` | Index samples automatically when the store is empty. |
-| `MAX_UPLOAD_MB` | `25` | Per-file upload limit. |
-| `HOST_PORT` | `8000` | Host port published by Docker Compose. |
-| `ENVIRONMENT` | `development` | Informational environment label. |
-
-### Optional LLM providers
-
-The app never requires an LLM. To enable one:
-
-```dotenv
-# OpenAI
-LLM_PROVIDER=openai
-OPENAI_API_KEY=sk-...
-OPENAI_MODEL=gpt-4o-mini
-
-# or local Ollama
-LLM_PROVIDER=ollama
-OLLAMA_BASE_URL=http://localhost:11434
-OLLAMA_MODEL=llama3.1
-```
-
-At startup the client probes the provider. If it is unavailable, the app falls
-back to offline extractive mode and reports that in `/api/health`. API keys are
-never written to logs or returned by the API.
-
-## API
-
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/api/health` | Version, document/chunk counts, embedding, LLM status. |
-| `GET` | `/api/documents` | Indexed documents with page/chunk/domain summaries. |
-| `POST` | `/api/upload` | Multipart `files` upload (max 10); validates PDF, size, and extractable text. |
-| `POST` | `/api/query` | `{"query": "...", "top_k": 8}` → full pipeline result. |
-| `POST` | `/api/documents/delete` | `{"doc_name": "..."}` removes one document. |
-| `POST` | `/api/load-samples` | Index the bundled sample corpus (skips existing). |
-| `POST` | `/api/reset` | Clear the entire index. |
-| `GET` | `/api/demo/scenarios` | Demo question catalogue used by the UI. |
-| `POST` | `/api/demo/reviewer-check` | Runs the real reviewer over a labelled, seeded draft. |
-
-Example:
-
-```bash
-curl -s http://127.0.0.1:8000/api/query \
-  -H "Content-Type: application/json" \
-  -d '{"query":"What is the revaluation window and fee for an exam?"}'
-```
-
-## Sample documents
-
-| Document | Type | Purpose |
-|----------|------|---------|
-| `CMRIT_Information_Handbook_2024-25.pdf` | Real handbook | Attendance, library, scholarship, hostel, and fee policies. |
-| `VIT_BTech_IT_Curriculum_2019-20.pdf` | Real curriculum | Assessment and examination context. |
-| `Circular_Attendance_Relaxation_July_2025.pdf` | Synthetic | Relaxes final-year attendance to 70% during placement season. |
-| `Circular_Attendance_Mandatory_August_2025.pdf` | Synthetic | Keeps 75% in force and places the July circular in abeyance. |
-| `Circular_Library_Access_2025.pdf` | Synthetic | Library hours, borrowing limits, renewals, late fees. |
-| `Circular_Scholarship_Deadlines_2025.pdf` | Synthetic | NSP and merit scholarship deadlines, income limits, documents. |
-| `Circular_Examination_Revaluation_2025.pdf` | Synthetic | Revaluation/re-totalling window, fees, exclusions. |
-| `Circular_Hostel_Leave_2025.pdf` | Synthetic | Hostel leave, curfew, visitors, mess timings. |
-
-The two attendance circulars deliberately contradict each other, and no document
-answers the hostel late-fee question. The six circulars are plausible
-demonstration documents, **not official CMRIT circulars**; see
-[`sample_documents/README.md`](sample_documents/README.md) for provenance and
-regeneration instructions.
-
-## Demo evidence
-
-[`docs/DEMO.md`](docs/DEMO.md) contains the scenario matrix and excerpts.
-[`docs/demo/transcript.md`](docs/demo/transcript.md) is the full readable
-transcript; the JSON files preserve the exact API responses.
-
-The key results:
-
-- **Conflict:** 75% (handbook and August circular), a 65% floor, and 70% (July
-  circular) are all surfaced; the verdict is `conflict` with human review, not a
-  silent choice.
-- **Unanswerable:** the hostel late-fee question returns zero citations, an
-  explicit "not enough evidence" answer, and reviewer notes naming the missing
-  subject (`hostel`).
-- **Correction:** a deliberately seeded Rs. 500/day fine is removed by the real
-  reviewer; the response is labelled `"simulated": true` and the UI shows a
-  "Seeded draft" badge.
-
-## Tests
-
-```bash
-python -m pytest -q
-```
-
-The suite covers:
-
-- **RAG:** text extraction, cleaning, chunking, deterministic normalised
-  embeddings, vector-store persistence, retrieval, and deletion.
-- **Agents:** domain routing, grounded drafting, citation mapping, sentence-level
-  claim splitting for paragraph-shaped LLM drafts, numeric-to-rule binding,
-  subject/rule co-occurrence, fee and schedule conflicts, unsupported-claim
-  pruning, and unanswerable escalation.
-- **API:** health, document listing, PDF upload validation, filename-based
-  document replacement, querying without shared `top_k` mutation, deletion,
-  sample loading, reset, and the reviewer-correction demo.
-
-Current status: **43 tests passing** (Python 3.13.3, Windows).
-
-## Docker deployment
-
-The repository includes a [`Dockerfile`](Dockerfile) and
-[`docker-compose.yml`](docker-compose.yml) for a self-contained local deployment.
-The image runs as a non-root user, persists ChromaDB in a volume, and exposes a
-health check. Compose publishes the port on `127.0.0.1` only by default.
-
-```bash
-docker build -t campus-policy-helpdesk .
-docker run --rm -p 127.0.0.1:8000:8000 \
-  -e LLM_PROVIDER=offline \
-  -e AUTOLOAD_SAMPLES=true \
-  -v helpdesk_chroma:/app/chroma_db \
-  campus-policy-helpdesk
-```
-
-Or with Compose:
-
-```bash
-docker compose up --build
-```
-
-Then open <http://127.0.0.1:8000>. To use an LLM, set `LLM_PROVIDER` and the
-relevant key in `.env` (Compose reads it) or pass environment variables.
-
-> **Verification note:** the application and tests were run directly on Python
-> 3.13. Docker is not installed in the development environment, so the image
-> build was not executed here. The Dockerfile is provided as the deployment
-> deliverable; the commands above are the intended build/run path.
-
-## Project layout
-
-```
-agents/                 Query, Policy, Review agents + orchestrator
-api/app.py              FastAPI factory, routes, uploads, demo endpoints
-config.py               Pydantic settings (.env support)
-llm/client.py           Optional OpenAI/Ollama client with offline fallback
-models.py               Citation and chunk data models
-rag/                    Extraction, embeddings, Chroma store, retriever
-sample_documents/       Demo corpus + provenance notes
-scripts/                Sample generation, corpus validation, demo replay
-static/                 Single-page HTML/CSS/JS interface
-tests/                  RAG, agent, and API tests
-docs/DEMO.md            Demo evidence and reproduction steps
-docs/demo/              Captured transcript and raw API responses
-Dockerfile              Container image
-docker-compose.yml      Local/volume deployment
-```
-
-## Design decisions
-
-- **Custom orchestrator instead of CrewAI/LangGraph.** Three explicit Python
-  steps are easier to test, debug, and run offline; the install stays small and
-  the handoff trace is fully controlled.
-- **Hashed term-frequency embeddings instead of sentence-transformers.** No model
-  download, deterministic tests, and a fully offline first run. The trade-off is
-  weaker semantic recall on paraphrased questions; the domain hints, lexical
-  scoring, and optional LLM mitigate it.
-- **Extractive drafting by default.** Every sentence maps to a source passage,
-  which makes the reviewer's grounding check meaningful. LLM drafting is
-  optional and goes through the same review gate.
-- **Reviewer as a release gate, not a rewriter.** It prunes unsupported claims,
-  re-cites where possible, and escalates conflicts rather than choosing a winner.
-- **Local ChromaDB with explicit embeddings.** No external vector service; the
-  index persists under `chroma_db/`, which is gitignored.
-
-## Limitations and production hardening
-
-- **Scanned PDFs:** OCR is not supported. Image-only PDFs are rejected with a
-  clear error.
-- **No authentication or rate limiting:** this is a demonstration app. Compose
-  binds to localhost by default. Put it behind an authenticated reverse proxy and
-  add rate limits before exposing the destructive document/reset endpoints more
-  widely.
-- **Single-process local index:** ChromaDB is embedded and persistent; multiple
-  writers/instances need coordination or a server deployment.
-- **Heuristic review:** grounding, coverage, and conflict checks are
-  deterministic heuristics, not formal verification. They are deliberately
-  conservative, but a human remains the final authority for conflicts.
-- **Uncalibrated confidence:** the score reflects retrieval/grounding signals,
-  not the probability that an answer is correct. Trust the verdict and citations.
-- **English, fixed domain taxonomy:** extend `rag/document_processor.py` and the
-  query vocabulary to add policy areas or languages.
-- **No conversation memory:** each question is answered independently.
-
-## Troubleshooting
-
-| Symptom | Fix |
-|---------|-----|
-| `Address already in use` | Stop the other process or use `--port 8001`. |
-| "No documents are indexed yet" | Click **Sample corpus**, upload a PDF, or set `AUTOLOAD_SAMPLES=true`. |
-| "appears to be a scanned/image-only PDF" | OCR the PDF first; the app only reads embedded text. |
-| Empty or poor answers | Check `/api/documents`; upload the relevant handbook/circular rather than an unrelated PDF. |
-| ChromaDB lock on Windows | Stop other server instances; the store is single-writer. |
-| LLM configured but offline mode shown | Check the provider probe in `/api/health`; the app falls back when the key or server is unavailable. |
-
-## Credentials and provenance
-
-- `.env`, `chroma_db/`, and uploaded files are excluded from version control.
-- No API key is required for the default configuration, and none is committed.
-- The CMRIT handbook and VIT curriculum were supplied with the assignment and
-  are included unchanged in `sample_documents/`.
-- The six circulars are synthetic and generated by
-  `scripts/generate_sample_documents.py`.
-
-Add a license before redistributing the application or the bundled documents.
+    style U fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
+    style API fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
+    style VS fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    style Q fill:#f3e8ff,stroke:#9333ea,stroke-width:2px,color:#581c87
+    style P fill:#f3e8ff,stroke:#9333ea,stroke-width:2px,color:#581c87
+    style R fill:#ffe4e6,stroke:#e11d48,stroke-width:2px,color:#881337
+    style LLM fill:#f1f5f9,stroke:#64748b,stroke-dasharray: 5 5,color:#334155
