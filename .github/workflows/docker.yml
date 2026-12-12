@@ -1,0 +1,54 @@
+name: Docker build and smoke test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build --tag campus-policy-helpdesk:ci .
+
+      - name: Run container
+        run: |
+          docker run --detach --name helpdesk \
+            --publish 127.0.0.1:8000:8000 \
+            --env LLM_PROVIDER=offline \
+            --env AUTOLOAD_SAMPLES=true \
+            campus-policy-helpdesk:ci
+
+      - name: Wait for the API
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent --show-error \
+              http://127.0.0.1:8000/api/health > health.json; then
+              cat health.json
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "API did not become healthy in time"
+          docker logs helpdesk
+          exit 1
+
+      - name: Smoke-test answers, conflict, and reviewer correction
+        run: python3 .github/smoke_test.py
+
+      - name: Show container logs
+        if: always()
+        run: docker logs helpdesk
+
+      - name: Remove container
+        if: always()
+        run: docker rm --force helpdesk
