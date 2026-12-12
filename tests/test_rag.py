@@ -14,7 +14,7 @@ from rag.retriever import RagRetriever
 from rag.vector_store import VectorStore
 
 ROOT = Path(__file__).resolve().parents[1]
-HANDBOOK = ROOT / "CMRIT_Info_Handbook_24-25_-_Seepathi_Abhishek.pdf"
+HANDBOOK = ROOT / "sample_documents" / "CMRIT_Information_Handbook_2024-25.pdf"
 
 
 def make_chunk(chunk_id: str, doc: str, page: str, content: str) -> DocumentChunk:
