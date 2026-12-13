@@ -17,9 +17,9 @@ WORKDIR /app
 # Runtime user (the app never needs root).
 RUN groupadd --system app && useradd --system --gid app --create-home --home-dir /app app
 
-COPY requirements.txt ./
+COPY requirements.txt requirements-full.txt ./
 RUN python -m pip install --upgrade pip \
-    && python -m pip install -r requirements.txt
+    && python -m pip install -r requirements-full.txt
 
 COPY --chown=app:app . .
 

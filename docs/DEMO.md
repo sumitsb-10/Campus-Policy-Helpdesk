@@ -232,3 +232,24 @@ retrieval and grounding signals, not a probability that the answer is true. They
 are useful for ranking and for spotting weak evidence; the verdict and citations
 are the authoritative signals. A verified answer with modest confidence can
 still be fully grounded, as the library and scholarship examples show.
+
+## Streamlit deployment evidence
+
+The hosted Streamlit app (`streamlit_app.py`) runs the same orchestrator, agents,
+retriever, and embeddings as the FastAPI app, with an in-memory store instead of
+ChromaDB. The same six scenarios are available from the **Run the full demo
+suite** button, which prints a verdict table with citation counts and human-review
+flags, and each individual answer renders its citations, conflicts, corrections
+and the three-agent trace.
+
+Verification performed here:
+
+- `streamlit run streamlit_app.py` served the app on `127.0.0.1:8501`
+  (`/_stcore/health` → `ok`) and indexed the bundled corpus on first load
+  (8 documents, 728 chunks).
+- `tests/test_streamlit_app.py` drives the real script headlessly with
+  `streamlit.testing.v1.AppTest`, submits the scholarship question, and asserts
+  that "15 November 2025" and the `Circular_Scholarship_Deadlines_2025` citation
+  are rendered.
+- `.github/workflows/streamlit.yml` installs only `requirements.txt` (proving the
+  hosted dependency set is complete) and reruns that test on every push.

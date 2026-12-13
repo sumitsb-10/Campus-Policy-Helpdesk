@@ -1,0 +1,9 @@
+# Full application requirements: FastAPI + persistent ChromaDB storage.
+#
+# Used by the Dockerfile and by local/`docker` runs of the FastAPI app:
+#     pip install -r requirements-full.txt
+#
+# The hosted Streamlit app only needs requirements.txt (the in-memory store
+# replaces ChromaDB there), which keeps the Streamlit Community Cloud build small.
+-r requirements.txt
+chromadb>=1.0,<2.0

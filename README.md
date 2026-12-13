@@ -16,6 +16,12 @@ The demo corpus exercises four outcomes end to end:
 Evidence, including full JSON responses and a readable transcript, is in
 [`docs/DEMO.md`](docs/DEMO.md) and [`docs/demo/`](docs/demo/).
 
+**Two deployment targets, one pipeline:** a hosted Streamlit app
+([`streamlit_app.py`](streamlit_app.py), in-memory index) and a Docker/FastAPI
+image ([`Dockerfile`](Dockerfile), persistent ChromaDB, CI-verified). See
+[Streamlit deployment](#streamlit-deployment) and
+[Docker deployment](#docker-deployment).
+
 ## Why three agents?
 
 A single RAG call tends to blur retrieval, drafting, and verification. This
@@ -49,6 +55,9 @@ flowchart LR
     P -->|draft + citations| R[Review Agent<br/>ground · correct · escalate]
     R -->|verdict + checks + final answer| API
     API --> U
+    S[Streamlit UI<br/>hosted] -->|question| Q
+    ING --> MEM[(In-memory store<br/>Streamlit)]
+    P <-->|evidence / citations| MEM
 ```
 
 The orchestrator is a small, explicit Python pipeline in
@@ -109,7 +118,7 @@ external model, no Docker.
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements-full.txt
 uvicorn api.app:app --host 127.0.0.1 --port 8000
 ```
 
@@ -118,9 +127,13 @@ uvicorn api.app:app --host 127.0.0.1 --port 8000
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-full.txt
 uvicorn api.app:app --host 127.0.0.1 --port 8000
 ```
+
+`requirements-full.txt` adds ChromaDB for the persistent FastAPI app. For the
+Streamlit UI (which keeps its index in memory) install the lighter
+`requirements.txt` instead and run `streamlit run streamlit_app.py`.
 
 Open <http://127.0.0.1:8000>. On first start, `AUTOLOAD_SAMPLES=true` indexes the
 bundled corpus in `sample_documents/` (8 PDFs, 728 chunks on a clean index). You
@@ -261,8 +274,50 @@ The suite covers:
 - **API:** health, document listing, PDF upload validation, filename-based
   document replacement, querying without shared `top_k` mutation, deletion,
   sample loading, reset, and the reviewer-correction demo.
+- **Streamlit deployment:** in-memory store contract, full pipeline parity over
+  that store, and a headless `AppTest` that renders the hosted UI, submits a
+  question, and checks the released citation.
 
-Current status: **43 tests passing** (Python 3.13.3, Windows).
+Current status: **46 tests passing** (Python 3.13.3, Windows).
+
+## Streamlit deployment
+
+The hosted deployment runs the same three agents and the same RAG pipeline as
+the FastAPI app. `streamlit_app.py` is the entrypoint; it swaps the ChromaDB
+store for `MemoryVectorStore`, because Streamlit Community Cloud runs one Python
+process with an ephemeral filesystem. The index is rebuilt from the bundled
+corpus on cold start and shared across reruns via `st.cache_resource`.
+
+### Run locally
+
+```bash
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
+
+Open <http://localhost:8501>. The sidebar lists the indexed documents and lets
+you upload PDFs or reload the sample corpus; the main page runs the six demo
+scenarios and shows the full agent trace, citations, conflicts, and reviewer
+corrections.
+
+### Deploy to Streamlit Community Cloud
+
+1. Push this repository to GitHub (already the default path for this project).
+2. Sign in at <https://share.streamlit.io> with GitHub and choose **Create app**.
+3. Select the repository, branch `main`, and main file path `streamlit_app.py`.
+   No secrets are required for the default offline mode.
+4. Deploy. Streamlit installs `requirements.txt` and starts
+   `streamlit run streamlit_app.py`; the app indexes the eight bundled PDFs on
+   first load.
+
+Optional LLM drafting is configured under **Settings → Secrets** with the same
+keys as `.env` (for example `LLM_PROVIDER = "openai"` and
+`OPENAI_API_KEY = "sk-..."`). Secrets are never committed; `.streamlit/secrets.toml`
+is gitignored.
+
+The hosted app is verified headlessly by `tests/test_streamlit_app.py`, which
+runs the real script through `streamlit.testing.v1.AppTest`, asks a question, and
+asserts that the scholarship deadline and its citation are rendered.
 
 ## Docker deployment
 
@@ -289,28 +344,37 @@ docker compose up --build
 Then open <http://127.0.0.1:8000>. To use an LLM, set `LLM_PROVIDER` and the
 relevant key in `.env` (Compose reads it) or pass environment variables.
 
-> **Verification note:** the application and tests were run directly on Python
-> 3.13. Docker is not installed in the development environment, so the image
-> build was not executed here. The Dockerfile is provided as the deployment
-> deliverable; the commands above are the intended build/run path.
+> **Verification:** the image is built and smoke-tested in GitHub Actions on every
+> push to `main` ([`.github/workflows/docker.yml`](.github/workflows/docker.yml)).
+> The workflow starts the real container, waits for `/api/health` (8 documents,
+> 728 chunks), then checks a cited answer, the attendance conflict, the
+> unanswerable hostel-fee case, and the reviewer correction through the public
+> API. Latest green run:
+> [48926577973](https://github.com/sumitsb-10/Campus-Policy-Helpdesk/actions/runs/48926577973).
+> The image installs `requirements-full.txt`; ChromaDB persistence lives in the
+> `helpdesk_chroma` volume.
 
 ## Project layout
 
 ```
 agents/                 Query, Policy, Review agents + orchestrator
 api/app.py              FastAPI factory, routes, uploads, demo endpoints
-config.py               Pydantic settings (.env support)
+streamlit_app.py        Hosted Streamlit UI (same agents, in-memory index)
+config.py               Pydantic settings (.env / Streamlit secrets support)
 llm/client.py           Optional OpenAI/Ollama client with offline fallback
 models.py               Citation and chunk data models
-rag/                    Extraction, embeddings, Chroma store, retriever
+rag/                    Extraction, embeddings, stores, ingestion, retriever
 sample_documents/       Demo corpus + provenance notes
 scripts/                Sample generation, corpus validation, demo replay
 static/                 Single-page HTML/CSS/JS interface
-tests/                  RAG, agent, and API tests
+tests/                  RAG, agent, API, and Streamlit tests
+.streamlit/config.toml  Hosted theme and server settings
 docs/DEMO.md            Demo evidence and reproduction steps
 docs/demo/              Captured transcript and raw API responses
 Dockerfile              Container image
 docker-compose.yml      Local/volume deployment
+requirements.txt        FastAPI + Streamlit dependencies (no ChromaDB)
+requirements-full.txt   Adds ChromaDB for the persistent/Docker app
 ```
 
 ## Design decisions
@@ -329,6 +393,11 @@ docker-compose.yml      Local/volume deployment
   re-cites where possible, and escalates conflicts rather than choosing a winner.
 - **Local ChromaDB with explicit embeddings.** No external vector service; the
   index persists under `chroma_db/`, which is gitignored.
+- **Two interchangeable stores.** The FastAPI/Docker app persists chunks in
+  ChromaDB; the Streamlit deployment uses an in-memory store on the same
+  `BaseChunkStore` contract. Retrieval is identical (cosine over the same
+  embeddings), and both backends run the same agents, so hosting needs no
+  database service.
 
 ## Limitations and production hardening
 

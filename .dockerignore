@@ -11,6 +11,7 @@ venv
 .env
 .env.*
 !.env.example
+.streamlit/secrets.toml
 chroma_db
 uploads
 docs/superpowers

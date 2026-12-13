@@ -2,24 +2,34 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
 from pathlib import Path
 from typing import Iterable
-
-import chromadb
 
 from models import DocumentChunk
 from rag.document_processor import detect_domains
 from rag.embeddings import embed
+from rag.store_base import BaseChunkStore
 
 COLLECTION_NAME = "policy_chunks"
 _BATCH_SIZE = 256
 
 
-class VectorStore:
+class VectorStore(BaseChunkStore):
     """Persistent ChromaDB store holding policy chunks and their embeddings."""
 
     def __init__(self, persist_dir: str | Path = "./chroma_db") -> None:
+        # Imported lazily so the Streamlit deployment can import the RAG package
+        # without installing ChromaDB (it uses ``MemoryVectorStore`` instead).
+        try:
+            import chromadb
+        except ImportError as exc:  # pragma: no cover - depends on install extras
+            raise RuntimeError(
+                "ChromaDB is not installed. Run "
+                "'pip install -r requirements-full.txt' for the persistent "
+                "FastAPI app, or launch the Streamlit UI with "
+                "'streamlit run streamlit_app.py' (in-memory store)."
+            ) from exc
+
         self.persist_dir = str(persist_dir)
         Path(self.persist_dir).mkdir(parents=True, exist_ok=True)
         self.client = chromadb.PersistentClient(path=self.persist_dir)
@@ -128,34 +138,3 @@ class VectorStore:
                 )
             )
         return hits
-
-    # ------------------------------------------------------------------ stats
-    def documents_summary(self) -> list[dict]:
-        """Per-document chunk, page, and domain statistics."""
-        summary: dict[str, dict] = {}
-        for chunk in self.all_chunks():
-            entry = summary.setdefault(
-                chunk.doc_name,
-                {"doc_name": chunk.doc_name, "chunks": 0, "pages": set(), "domains": set()},
-            )
-            entry["chunks"] += 1
-            if chunk.page:
-                entry["pages"].add(chunk.page)
-            entry["domains"].update(detect_domains(chunk.content))
-
-        documents = []
-        for name in sorted(summary):
-            entry = summary[name]
-            documents.append(
-                {
-                    "doc_name": name,
-                    "chunks": entry["chunks"],
-                    "pages": len(entry["pages"]),
-                    "domains": sorted(domain for domain in entry["domains"] if domain),
-                }
-            )
-        return documents
-
-    def domain_chunks(self, domain: str) -> list[DocumentChunk]:
-        """All chunks that mention a domain (used by the review conflict sweep)."""
-        return [chunk for chunk in self.all_chunks() if domain in detect_domains(chunk.content)]

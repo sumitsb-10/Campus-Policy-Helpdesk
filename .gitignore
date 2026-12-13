@@ -13,6 +13,7 @@ env/
 .env
 .env.*
 !.env.example
+.streamlit/secrets.toml
 chroma_db/
 uploads/
 *.sqlite3
