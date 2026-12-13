@@ -326,7 +326,12 @@ is gitignored.
 
 The hosted app is verified headlessly by `tests/test_streamlit_app.py`, which
 runs the real script through `streamlit.testing.v1.AppTest`, asks a question, and
-asserts that the scholarship deadline and its citation are rendered.
+asserts that the scholarship deadline and its citation are rendered. The same
+test runs in CI with only the hosted requirements installed
+([`.github/workflows/streamlit.yml`](.github/workflows/streamlit.yml), latest green
+run [49070888109](https://github.com/sumitsb-10/Campus-Policy-Helpdesk/actions/runs/49070888109)).
+A matching Docker build and container smoke test is green in
+[run 49070888112](https://github.com/sumitsb-10/Campus-Policy-Helpdesk/actions/runs/49070888112).
 
 ## 🐳 Docker Deployment
 
