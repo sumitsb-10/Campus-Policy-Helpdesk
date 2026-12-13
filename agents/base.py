@@ -65,7 +65,7 @@ def token_match(token_a: str, token_b: str, min_prefix: int = 4) -> bool:
     if token_a == token_b:
         return True
     prefix = 0
-    for a, b in zip(token_a, token_b):
+    for a, b in zip(token_a, token_b, strict=False):
         if a != b:
             break
         prefix += 1

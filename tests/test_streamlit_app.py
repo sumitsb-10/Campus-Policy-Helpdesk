@@ -106,6 +106,16 @@ def test_reviewer_correction_demo(populated_store: MemoryVectorStore) -> None:
     assert len(result["trace"]) == 3
 
 
+def test_streamlit_app_labels_the_demo_tenant() -> None:
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+
+    app = AppTest.from_file(str(ROOT_DIR / "streamlit_app.py"), default_timeout=180)
+    app.run()
+    assert not app.exception
+    assert any("demo workspace" in block.value.lower() for block in app.caption)
+
+
 def test_streamlit_app_renders_and_answers() -> None:
     pytest.importorskip("streamlit")
     from streamlit.testing.v1 import AppTest

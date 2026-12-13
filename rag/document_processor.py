@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import re
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
 import pymupdf
 
@@ -205,7 +205,7 @@ def chunk_page(
         if len(content) >= 40:
             index = len(chunks)
             chunk_id = hashlib.md5(
-                f"{doc_name}|{page}|{index}|{content[:80]}".encode("utf-8")
+                f"{doc_name}|{page}|{index}|{content[:80]}".encode()
             ).hexdigest()[:16]
             chunks.append(
                 DocumentChunk(

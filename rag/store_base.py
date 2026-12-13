@@ -10,9 +10,24 @@ from __future__ import annotations
 from models import DocumentChunk
 from rag.document_processor import detect_domains
 
+DEFAULT_OWNER = "default"
+
+
+def normalise_owner(owner: str | None) -> str:
+    """Stable tenant key: trimmed, lower-cased, never empty."""
+    return (owner or "").strip().lower() or DEFAULT_OWNER
+
 
 class BaseChunkStore:
-    """Statistics helpers built on ``all_chunks``."""
+    """Statistics helpers built on ``all_chunks``.
+
+    Every store instance is scoped to a single tenant (``owner``).  Reads are
+    filtered by owner and writes are tagged with it, so one user's handbook can
+    never be retrieved, listed, or deleted by another user.
+    """
+
+    def __init__(self, owner: str = "default") -> None:
+        self.owner = normalise_owner(owner)
 
     def count(self) -> int:  # pragma: no cover - implemented by subclasses
         raise NotImplementedError

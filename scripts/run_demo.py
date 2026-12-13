@@ -15,7 +15,7 @@ import argparse
 import json
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -89,7 +89,7 @@ def render_transcript(health: dict, documents: dict, runs: list[dict]) -> str:
     lines.append("# Campus Policy Helpdesk -- live demo transcript")
     lines.append("")
     lines.append(
-        f"Generated {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} "
+        f"Generated {datetime.now(UTC).strftime('%Y-%m-%d %H:%M UTC')} "
         f"against `{health.get('version', 'unknown')}` in "
         f"`{health.get('llm', {}).get('label', 'unknown')}` mode."
     )
@@ -265,7 +265,7 @@ def main() -> None:
         )
 
         summary = {
-            "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "health": health,
             "documents": documents,
             "verdicts": {

@@ -802,7 +802,7 @@ class ReviewAgent:
         for doc_name, entry in rules.items():
             values: set[str] = set()
             representative = ""
-            for page, sentence in entry["sentences"]:
+            for _page, sentence in entry["sentences"]:
                 values.update(match.group(0).replace(" ", "") for match in PERCENT_RE.finditer(sentence))
                 if not representative:
                     representative = sentence

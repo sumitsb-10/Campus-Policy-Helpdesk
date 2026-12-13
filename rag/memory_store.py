@@ -10,7 +10,7 @@ uses, so the agents behave identically with either backend.
 from __future__ import annotations
 
 import threading
-from typing import Iterable
+from collections.abc import Iterable
 
 from models import DocumentChunk
 from rag.embeddings import cosine, embed
@@ -20,11 +20,17 @@ from rag.store_base import BaseChunkStore
 class MemoryVectorStore(BaseChunkStore):
     """Process-local vector store with the same interface as ``VectorStore``."""
 
-    def __init__(self, *_: object, **__: object) -> None:
-        # Accepts and ignores constructor args so it is a drop-in replacement.
+    def __init__(self, owner: str = "default", *_: object, **__: object) -> None:
+        # Extra constructor args are accepted and ignored so the store is a
+        # drop-in replacement for the ChromaDB-backed one.
+        super().__init__(owner=owner)
         self._chunks: dict[str, DocumentChunk] = {}
         self._vectors: dict[str, list[float]] = {}
         self._lock = threading.RLock()
+
+    def _key(self, chunk_id: str) -> str:
+        """Namespace chunk ids by tenant so identical content cannot collide."""
+        return f"{self.owner}::{chunk_id}"
 
     # ------------------------------------------------------------------ writes
     def add_chunks(self, chunks: Iterable[DocumentChunk]) -> int:
@@ -34,8 +40,9 @@ class MemoryVectorStore(BaseChunkStore):
             return 0
         with self._lock:
             for chunk in chunk_list:
-                self._chunks[chunk.id] = chunk
-                self._vectors[chunk.id] = embed(chunk.content)
+                key = self._key(chunk.id)
+                self._chunks[key] = chunk
+                self._vectors[key] = embed(chunk.content)
         return len(chunk_list)
 
     def delete_document(self, doc_name: str) -> None:

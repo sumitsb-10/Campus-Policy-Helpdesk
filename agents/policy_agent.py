@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from agents.base import overlap_ratio, sentence_split, token_match
+from agents.base import overlap_ratio, sentence_split
 from agents.query_agent import QueryAnalysis
 from llm.client import LLMClient
 from models import Citation
