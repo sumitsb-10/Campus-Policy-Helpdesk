@@ -9,7 +9,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector_Store-FF6F00?style=for-the-badge)](https://www.trychroma.com/)
 [![Offline Ready](https://img.shields.io/badge/Mode-Offline_First-2EA44F?style=for-the-badge)](#configuration)
-[![Tests](https://img.shields.io/badge/Tests-46_Passing-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](#tests)
+[![Tests](https://img.shields.io/badge/Tests-47_Passing-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](#tests)
 
 [Quick Start](#-quick-start) • [Architecture](#%EF%B8%8F-architecture) • [Agent Pipeline](#-why-three-agents) • [API Reference](#-api-reference) • [Docker](#-docker-deployment)
 
@@ -285,7 +285,7 @@ The suite covers:
   that store, and a headless `AppTest` that renders the hosted UI, submits a
   question, and checks the released citation.
 
-Current status: **46 tests passing** (Python 3.13.3, Windows).
+Current status: **47 tests passing** (Python 3.13.3, Windows).
 
 ## ☁️ Streamlit Deployment
 
