@@ -94,6 +94,18 @@ def test_memory_store_pipeline_matches_api_behaviour(
     assert unanswerable.citations == []
 
 
+def test_reviewer_correction_demo(populated_store: MemoryVectorStore) -> None:
+    from agents.reviewer_demo import run_reviewer_check
+
+    payload = run_reviewer_check(HelpdeskOrchestrator(populated_store))
+    assert payload["simulated"] is True
+    result = payload["result"]
+    assert result["verdict"] == "corrected"
+    assert result["corrections"]
+    assert "500" not in result["answer"]
+    assert len(result["trace"]) == 3
+
+
 def test_streamlit_app_renders_and_answers() -> None:
     pytest.importorskip("streamlit")
     from streamlit.testing.v1 import AppTest
@@ -114,3 +126,10 @@ def test_streamlit_app_renders_and_answers() -> None:
         "Circular_Scholarship_Deadlines_2025" in expander.label
         for expander in app.expander
     )
+
+    labels = [button.label for button in app.button]
+    app.button[labels.index("Reviewer catches a hallucination")].click().run()
+    assert not app.exception
+    assert any("Seeded demonstration" in block.value for block in app.info)
+    assert not any("Rs. 500" in block.value for block in app.markdown)
+    assert any("Rs. 500" in block.value for block in app.warning)

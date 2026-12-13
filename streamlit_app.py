@@ -28,6 +28,7 @@ st.set_page_config(
 )
 
 from agents.orchestrator import HelpdeskOrchestrator  # noqa: E402
+from agents.reviewer_demo import run_reviewer_check  # noqa: E402
 from config import settings  # noqa: E402
 from llm.client import LLMClient  # noqa: E402
 from rag.ingest import ingest_pdf, sanitize_doc_name  # noqa: E402
@@ -143,6 +144,20 @@ def run_query(runtime: Runtime, query: str) -> None:
     st.session_state["result_query"] = query
 
 
+def evaluate_scenario(runtime: Runtime, scenario: dict) -> dict:
+    """Run one demo scenario; the correction demo uses the seeded draft."""
+    if scenario["id"] == "reviewer_correction":
+        return run_reviewer_check(runtime.orchestrator)["result"]
+    return runtime.orchestrator.answer(scenario["query"]).to_dict()
+
+
+def run_scenario(runtime: Runtime, scenario: dict) -> None:
+    with st.spinner(f"Running: {scenario['label']}…"):
+        result = evaluate_scenario(runtime, scenario)
+    st.session_state["result"] = result
+    st.session_state["result_query"] = scenario["query"]
+
+
 # --------------------------------------------------------------------------- widgets
 def verdict_banner(result: dict) -> None:
     label, colour, background, icon = VERDICT_META.get(
@@ -171,6 +186,11 @@ def verdict_banner(result: dict) -> None:
 
 def render_answer(result: dict) -> None:
     verdict_banner(result)
+    if result.get("simulated"):
+        st.info(
+            "🧪 **Seeded demonstration.** "
+            + result.get("demo_note", "The draft was deliberately seeded.")
+        )
     st.markdown("### Answer")
     st.markdown(result["answer"] or "_No answer was produced._")
 
@@ -361,7 +381,7 @@ def main() -> None:
     for index, scenario in enumerate(DEMO_SCENARIOS):
         with scenario_columns[index % 3]:
             if st.button(scenario["label"], key=f"scenario-{scenario['id']}", use_container_width=True):
-                run_query(runtime, scenario["query"])
+                run_scenario(runtime, scenario)
                 st.session_state["clicked_scenario"] = scenario["id"]
 
     if st.session_state.get("result"):
@@ -380,7 +400,7 @@ def main() -> None:
         progress = st.progress(0.0, text="Running scenarios…")
         for index, scenario in enumerate(DEMO_SCENARIOS, start=1):
             try:
-                result = runtime.orchestrator.answer(scenario["query"]).to_dict()
+                result = evaluate_scenario(runtime, scenario)
                 rows.append(
                     {
                         "Scenario": scenario["label"],

@@ -240,7 +240,9 @@ retriever, and embeddings as the FastAPI app, with an in-memory store instead of
 ChromaDB. The same six scenarios are available from the **Run the full demo
 suite** button, which prints a verdict table with citation counts and human-review
 flags, and each individual answer renders its citations, conflicts, corrections
-and the three-agent trace.
+and the three-agent trace. The correction scenario calls the shared
+`agents/reviewer_demo.py` helper, so it exercises the real Review Agent over the
+same seeded draft as `/api/demo/reviewer-check`.
 
 Verification performed here:
 

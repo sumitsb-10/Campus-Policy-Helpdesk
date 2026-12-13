@@ -305,7 +305,9 @@ streamlit run streamlit_app.py
 Open <http://localhost:8501>. The sidebar lists the indexed documents and lets
 you upload PDFs or reload the sample corpus; the main page runs the six demo
 scenarios and shows the full agent trace, citations, conflicts, and reviewer
-corrections.
+corrections. The reviewer-correction scenario uses the same seeded draft as the
+API's `/api/demo/reviewer-check`, so the fabricated Rs. 500 fine is really
+pruned by the Review Agent.
 
 ### Deploy to Streamlit Community Cloud
 
