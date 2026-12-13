@@ -1,82 +1,89 @@
-# Campus Policy Helpdesk
+<div align="center">
 
-A multi-agent RAG assistant for college handbooks and circulars. Upload PDFs, ask
-a policy question, and get an answer that either cites the exact document and
-page or is escalated to a human — never invented.
+# 🎓 Campus Policy Helpdesk
 
-The demo corpus exercises four outcomes end to end:
+**A verifiable multi-agent RAG assistant for college handbooks and circulars.**  
+*Upload PDFs, ask a policy question, and get an answer grounded in exact document citations—or escalated to a human. Never invented.*
 
-| Outcome | Example question | Result |
-|---------|------------------|--------|
-| Grounded answer | "What are the library timings and the late fee for books?" | `verified`, 2 citations |
-| Conflicting rules | "What is the minimum attendance required for final-year students?" | `conflict`, human review, both rules shown |
-| Unanswerable enquiry | "What is the penalty for late payment of hostel fees?" | `insufficient_evidence`, human review, 0 citations |
-| Reviewer correction | Seeded draft containing a fake Rs. 500 fine | `corrected`, fabricated claim removed |
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector_Store-FF6F00?style=for-the-badge)](https://www.trychroma.com/)
+[![Offline Ready](https://img.shields.io/badge/Mode-Offline_First-2EA44F?style=for-the-badge)](#configuration)
+[![Tests](https://img.shields.io/badge/Tests-46_Passing-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](#tests)
 
-Evidence, including full JSON responses and a readable transcript, is in
-[`docs/DEMO.md`](docs/DEMO.md) and [`docs/demo/`](docs/demo/).
+[Quick Start](#-quick-start) • [Architecture](#%EF%B8%8F-architecture) • [Agent Pipeline](#-why-three-agents) • [API Reference](#-api-reference) • [Docker](#-docker-deployment)
 
-**Two deployment targets, one pipeline:** a hosted Streamlit app
-([`streamlit_app.py`](streamlit_app.py), in-memory index) and a Docker/FastAPI
-image ([`Dockerfile`](Dockerfile), persistent ChromaDB, CI-verified). See
-[Streamlit deployment](#streamlit-deployment) and
-[Docker deployment](#docker-deployment).
+</div>
 
-## Why three agents?
+---
 
-A single RAG call tends to blur retrieval, drafting, and verification. This
-project makes the handoffs explicit and inspectable:
+## 🎯 Demo Outcomes at a Glance
 
-1. **Query Agent** classifies the question into a policy domain, extracts search
-   terms, and decides which secondary domains to probe.
-2. **Policy Agent** retrieves evidence from ChromaDB and drafts an answer with
-   numbered citations. It is extractive by default so every sentence has a
-   source; an optional LLM can make the prose more natural.
-3. **Review Agent** splits the draft into claims, grounds each claim against the
-   cited passage, checks numeric consistency, measures evidence coverage and
-   subject anchoring, scans for contradictory rules, then verifies, corrects, or
-   escalates.
+The bundled corpus exercises four end-to-end verification outcomes:
 
-The UI shows the full trace: classification, retrieved passages, review checks,
-corrections, conflicts, and the final verdict.
+| Outcome | Example Question | Verdict | Release Behavior |
+| :--- | :--- | :---: | :--- |
+| 🟢 **Grounded Answer** | *"What are the library timings and the late fee for books?"* | `verified` | Released with **2 exact citations** |
+| 🟠 **Conflicting Rules** | *"What is the minimum attendance required for final-year students?"* | `conflict` | **Human review**, both rules surfaced |
+| 🔴 **Unanswerable Enquiry** | *"What is the penalty for late payment of hostel fees?"* | `insufficient_evidence` | **Human review**, **0 citations** released |
+| 🔵 **Reviewer Correction** | *Seeded draft containing a fabricated Rs. 500 fine* | `corrected` | Fabricated claim pruned before release |
 
-## Architecture
+> 📂 **Full Evidence:** Inspect complete JSON payloads and a readable transcript in [`docs/DEMO.md`](docs/DEMO.md) and [`docs/demo/`](docs/demo/).
+
+> ☁️ **Deployments:** a hosted Streamlit app ([`streamlit_app.py`](streamlit_app.py), in-memory index) and a Docker/FastAPI image ([`Dockerfile`](Dockerfile), persistent ChromaDB, CI-verified). See [Streamlit Deployment](#-streamlit-deployment) and [Docker Deployment](#-docker-deployment).
+
+---
+
+## 🧠 Why Three Agents?
+
+A single RAG call tends to blur retrieval, drafting, and verification. This architecture makes every handoff explicit, typed, and inspectable in the UI trace:
+
+1. 🧭 **Query Agent** — Classifies the question into a primary policy domain, extracts search terms, and identifies secondary domains to probe.
+2. 📝 **Policy Agent** — Retrieves evidence from ChromaDB and drafts an answer with numbered citations. Extractive by default so every sentence maps to a source; optionally uses an LLM for natural prose.
+3. 🛡️ **Review Agent** — Splits the draft into atomic claims, verifies grounding against cited passages, checks numeric consistency, measures evidence coverage and subject anchoring, scans for cross-document contradictions, and issues the final release verdict.
+
+### Agent Roles & Handoffs
+
+| Agent | Consumes | Produces | Core Responsibility |
+| :--- | :--- | :--- | :--- |
+| **Query Agent** | User question | `QueryAnalysis` *(domain, secondary domains, keywords, search query, confidence)* | Routes the question and expands institutional policy vocabulary. |
+| **Policy Agent** | `QueryAnalysis` + retrieved chunks | `PolicyDraft` *(answer, citations, source IDs, confidence, generation mode)* | Selects evidence sentences and composes a cited draft. |
+| **Review Agent** | `QueryAnalysis` + `PolicyDraft` + evidence | `ReviewResult` *(verdict, final answer, citations, corrections, conflicts, checks)* | Audits every claim, prunes unsupported text, re-cites, detects conflicts, and escalates. |
+
+> 💡 All handoffs are serialized in `result.trace` and rendered live in the **"Agent collaboration"** panel of the web UI.
+
+---
+
+## 🏗️ Architecture
 
 ```mermaid
 flowchart LR
-    U[Browser UI<br/>HTML / CSS / JS] -->|PDF upload| API[FastAPI]
-    U -->|question| API
-    API --> ING[PDF ingestion<br/>PyMuPDF · cleanup · chunking]
-    ING --> VS[(ChromaDB<br/>persistent local store)]
-    API --> Q[Query Agent<br/>domain + keywords]
-    Q -->|analysis| P[Policy Agent<br/>retrieve + draft]
-    P <-->|evidence / citations| VS
-    LLM[Optional<br/>OpenAI or Ollama] -.->|fluent drafting| P
-    P -->|draft + citations| R[Review Agent<br/>ground · correct · escalate]
-    R -->|verdict + checks + final answer| API
+    U[🌐 Browser UI<br/>HTML / CSS / JS] -->|PDF upload| API[⚡ FastAPI]
+    U -->|Question| API
+    API --> ING[📄 PDF Ingestion<br/>PyMuPDF · Cleanup · Chunking]
+    ING --> VS[(🗄️ ChromaDB<br/>Persistent Local Store)]
+    API --> Q[🧭 Query Agent<br/>Domain + Keywords]
+    Q -->|QueryAnalysis| P[📝 Policy Agent<br/>Retrieve + Draft]
+    P <-->|Evidence / Citations| VS
+    LLM[🤖 Optional LLM<br/>OpenAI or Ollama] -.->|Fluent Drafting| P
+    P -->|PolicyDraft| R[🛡️ Review Agent<br/>Ground · Correct · Escalate]
+    R -->|ReviewResult| API
     API --> U
-    S[Streamlit UI<br/>hosted] -->|question| Q
-    ING --> MEM[(In-memory store<br/>Streamlit)]
-    P <-->|evidence / citations| MEM
-```
+    S[☁️ Streamlit UI<br/>Hosted] -->|Question| Q
+    ING --> MEM[(🧠 In-Memory Store<br/>Streamlit)]
+    P <-->|Evidence / Citations| MEM
 
-The orchestrator is a small, explicit Python pipeline in
-[`agents/orchestrator.py`](agents/orchestrator.py). There is no hidden framework
-state: each agent returns a typed result, and the trace is serialized with the
-answer.
+    style U fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
+    style API fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
+    style VS fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    style Q fill:#f3e8ff,stroke:#9333ea,stroke-width:2px,color:#581c87
+    style P fill:#f3e8ff,stroke:#9333ea,stroke-width:2px,color:#581c87
+    style R fill:#ffe4e6,stroke:#e11d48,stroke-width:2px,color:#881337
+    style LLM fill:#f1f5f9,stroke:#64748b,stroke-dasharray: 5 5,color:#334155
 
-## Agent roles and handoffs
+---
 
-| Agent | Consumes | Produces | Responsibility |
-|-------|----------|----------|----------------|
-| **Query Agent** | User question | `QueryAnalysis`: domain, secondary domains, keywords, search query, confidence | Routes the question and expands policy vocabulary. |
-| **Policy Agent** | Analysis + retrieved chunks | `PolicyDraft`: answer, citations, source IDs, confidence, generation mode | Selects evidence sentences and composes a cited draft. |
-| **Review Agent** | Analysis + draft + candidate evidence | `ReviewResult`: verdict, final answer, citations, corrections, conflicts, checks, human-review flag | Audits every claim, prunes unsupported text, re-cites, detects conflicts, escalates. |
-
-Handoffs are visible in the API response (`result.trace`) and in the
-"Agent collaboration" panel in the web UI.
-
-## RAG pipeline
+## 🔍 RAG Pipeline
 
 1. **Extract** — PyMuPDF reads each page; the processor normalizes layout noise
    and repeating page headers, rejoins broken paragraphs, and preserves page
@@ -99,7 +106,7 @@ Handoffs are visible in the API response (`result.trace`) and in the
    citations; conflicts and unsupported enquiries are returned with an explicit
    escalation and no invented policy.
 
-## Verdicts
+## ✅ Verdicts
 
 | Verdict | Meaning | Human review |
 |---------|---------|--------------|
@@ -108,7 +115,7 @@ Handoffs are visible in the API response (`result.trace`) and in the
 | `conflict` | Two or more documents state contradictory rules. Both sides are shown. | **Yes** |
 | `insufficient_evidence` | The corpus does not support an answer to the question. No citations are released. | **Yes** |
 
-## Quick start
+## 🚀 Quick Start
 
 **Requirements:** Python 3.13 (tested; 3.11+ should work), no API key, no
 external model, no Docker.
@@ -155,7 +162,7 @@ python scripts/run_demo.py
 This runs all six scenarios through the public HTTP API and rewrites
 `docs/demo/transcript.md`, `summary.json`, and the per-scenario JSON files.
 
-## Configuration
+## ⚙️ Configuration
 
 Copy `.env.example` to `.env` and edit as needed. `.env` is gitignored; never
 commit real credentials.
@@ -198,7 +205,7 @@ At startup the client probes the provider. If it is unavailable, the app falls
 back to offline extractive mode and reports that in `/api/health`. API keys are
 never written to logs or returned by the API.
 
-## API
+## 🔌 API Reference
 
 | Method | Path | Description |
 |--------|------|-------------|
@@ -220,7 +227,7 @@ curl -s http://127.0.0.1:8000/api/query \
   -d '{"query":"What is the revaluation window and fee for an exam?"}'
 ```
 
-## Sample documents
+## 📚 Sample Documents
 
 | Document | Type | Purpose |
 |----------|------|---------|
@@ -239,7 +246,7 @@ demonstration documents, **not official CMRIT circulars**; see
 [`sample_documents/README.md`](sample_documents/README.md) for provenance and
 regeneration instructions.
 
-## Demo evidence
+## 🎬 Demo Evidence
 
 [`docs/DEMO.md`](docs/DEMO.md) contains the scenario matrix and excerpts.
 [`docs/demo/transcript.md`](docs/demo/transcript.md) is the full readable
@@ -257,7 +264,7 @@ The key results:
   reviewer; the response is labelled `"simulated": true` and the UI shows a
   "Seeded draft" badge.
 
-## Tests
+## 🧪 Tests
 
 ```bash
 python -m pytest -q
@@ -280,7 +287,7 @@ The suite covers:
 
 Current status: **46 tests passing** (Python 3.13.3, Windows).
 
-## Streamlit deployment
+## ☁️ Streamlit Deployment
 
 The hosted deployment runs the same three agents and the same RAG pipeline as
 the FastAPI app. `streamlit_app.py` is the entrypoint; it swaps the ChromaDB
@@ -319,7 +326,7 @@ The hosted app is verified headlessly by `tests/test_streamlit_app.py`, which
 runs the real script through `streamlit.testing.v1.AppTest`, asks a question, and
 asserts that the scholarship deadline and its citation are rendered.
 
-## Docker deployment
+## 🐳 Docker Deployment
 
 The repository includes a [`Dockerfile`](Dockerfile) and
 [`docker-compose.yml`](docker-compose.yml) for a self-contained local deployment.
@@ -354,7 +361,7 @@ relevant key in `.env` (Compose reads it) or pass environment variables.
 > The image installs `requirements-full.txt`; ChromaDB persistence lives in the
 > `helpdesk_chroma` volume.
 
-## Project layout
+## 📁 Project Layout
 
 ```
 agents/                 Query, Policy, Review agents + orchestrator
@@ -377,7 +384,7 @@ requirements.txt        FastAPI + Streamlit dependencies (no ChromaDB)
 requirements-full.txt   Adds ChromaDB for the persistent/Docker app
 ```
 
-## Design decisions
+## 🧭 Design Decisions
 
 - **Custom orchestrator instead of CrewAI/LangGraph.** Three explicit Python
   steps are easier to test, debug, and run offline; the install stays small and
@@ -399,7 +406,7 @@ requirements-full.txt   Adds ChromaDB for the persistent/Docker app
   embeddings), and both backends run the same agents, so hosting needs no
   database service.
 
-## Limitations and production hardening
+## ⚠️ Limitations and Production Hardening
 
 - **Scanned PDFs:** OCR is not supported. Image-only PDFs are rejected with a
   clear error.
@@ -418,7 +425,7 @@ requirements-full.txt   Adds ChromaDB for the persistent/Docker app
   query vocabulary to add policy areas or languages.
 - **No conversation memory:** each question is answered independently.
 
-## Troubleshooting
+## 🧰 Troubleshooting
 
 | Symptom | Fix |
 |---------|-----|
@@ -429,7 +436,7 @@ requirements-full.txt   Adds ChromaDB for the persistent/Docker app
 | ChromaDB lock on Windows | Stop other server instances; the store is single-writer. |
 | LLM configured but offline mode shown | Check the provider probe in `/api/health`; the app falls back when the key or server is unavailable. |
 
-## Credentials and provenance
+## 🔐 Credentials and Provenance
 
 - `.env`, `chroma_db/`, and uploaded files are excluded from version control.
 - No API key is required for the default configuration, and none is committed.
