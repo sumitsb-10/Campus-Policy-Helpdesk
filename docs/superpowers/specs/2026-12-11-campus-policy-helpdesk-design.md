@@ -35,28 +35,28 @@ The system demonstrates:
 
 - Python 3.11+
 - FastAPI for backend
-- CrewAI for multi-agent orchestration
+- LangGraph for multi-agent orchestration
 - ChromaDB for vector storage (local, no external dependencies)
 - OpenAI-compatible LLM (configurable: OpenAI, Ollama, etc.)
-- Streamlit NOT used (per user preference for FastAPI + HTML/JS)
+- Streamlit for the hosted deployment (in-memory store, same agents)
 - Docker for deployment
 
 ## Approaches Considered
 
-### Approach 1: CrewAI with Custom Tools (Selected)
-- **Pros**: Built-in role-based agents, task delegation, easy to define agent personas
-- **Cons**: Less control over state flow than LangGraph
-- **Why chosen**: User said "no preference", CrewAI's role-based model maps naturally to Query/Policy/Review agents
+### Approach 1: LangGraph StateGraph (Selected)
+- **Pros**: Explicit typed state, inspectable nodes/edges, deterministic and testable, no LLM required to run the graph
+- **Cons**: More wiring than a plain function call
+- **Why chosen**: The brief requires a multi-agent framework, and the three agents are deterministic typed steps, so a compiled `StateGraph` maps onto them directly without adding an LLM dependency
 
-### Approach 2: LangGraph with State Machines
-- **Pros**: Explicit state management, better for complex workflows
-- **Cons**: More boilerplate, steeper learning curve
-- **Why not**: Overkill for 3-agent linear pipeline
+### Approach 2: CrewAI
+- **Pros**: Built-in role-based agents, task delegation, easy to define agent personas
+- **Cons**: Pushes toward prompt-driven agents, which would require an LLM for every handoff and weaken offline determinism
+- **Why not**: The pipeline is designed to run fully offline with deterministic review
 
 ### Approach 3: Custom Agent Framework
 - **Pros**: Full control
-- **Cons**: Reinventing the wheel, more maintenance
-- **Why not**: Not necessary for this scope
+- **Cons**: Reinventing the wheel, more maintenance, and no framework to show the rubric
+- **Why not**: Superseded by the LangGraph graph, which keeps the same agent functions
 
 ## Architecture
 
