@@ -235,6 +235,8 @@ still be fully grounded, as the library and scholarship examples show.
 
 ## Streamlit deployment evidence
 
+**Live app:** <https://quadquery.streamlit.app/>
+
 The hosted Streamlit app (`streamlit_app.py`) runs the same orchestrator, agents,
 retriever, and embeddings as the FastAPI app, with an in-memory store instead of
 ChromaDB. The same six scenarios are available from the **Run the full demo

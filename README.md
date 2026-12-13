@@ -10,6 +10,7 @@
 [![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector_Store-FF6F00?style=for-the-badge)](https://www.trychroma.com/)
 [![Offline Ready](https://img.shields.io/badge/Mode-Offline_First-2EA44F?style=for-the-badge)](#configuration)
 [![Tests](https://img.shields.io/badge/Tests-47_Passing-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](#tests)
+[![Streamlit App](https://img.shields.io/badge/Live_App-quadquery.streamlit.app-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://quadquery.streamlit.app/)
 
 [Quick Start](#-quick-start) • [Architecture](#%EF%B8%8F-architecture) • [Agent Pipeline](#-why-three-agents) • [API Reference](#-api-reference) • [Docker](#-docker-deployment)
 
@@ -30,7 +31,7 @@ The bundled corpus exercises four end-to-end verification outcomes:
 
 > 📂 **Full Evidence:** Inspect complete JSON payloads and a readable transcript in [`docs/DEMO.md`](docs/DEMO.md) and [`docs/demo/`](docs/demo/).
 
-> ☁️ **Deployments:** a hosted Streamlit app ([`streamlit_app.py`](streamlit_app.py), in-memory index) and a Docker/FastAPI image ([`Dockerfile`](Dockerfile), persistent ChromaDB, CI-verified). See [Streamlit Deployment](#-streamlit-deployment) and [Docker Deployment](#-docker-deployment).
+> ☁️ **Deployments:** live at <https://quadquery.streamlit.app/> (Streamlit Community Cloud, in-memory index) and packaged as a Docker/FastAPI image ([`Dockerfile`](Dockerfile), persistent ChromaDB, CI-verified). See [Streamlit Deployment](#-streamlit-deployment) and [Docker Deployment](#-docker-deployment).
 
 ---
 
@@ -289,6 +290,8 @@ Current status: **47 tests passing** (Python 3.13.3, Windows).
 
 ## ☁️ Streamlit Deployment
 
+**Live app:** <https://quadquery.streamlit.app/>
+
 The hosted deployment runs the same three agents and the same RAG pipeline as
 the FastAPI app. `streamlit_app.py` is the entrypoint; it swaps the ChromaDB
 store for `MemoryVectorStore`, because Streamlit Community Cloud runs one Python
@@ -318,6 +321,8 @@ pruned by the Review Agent.
 4. Deploy. Streamlit installs `requirements.txt` and starts
    `streamlit run streamlit_app.py`; the app indexes the eight bundled PDFs on
    first load.
+
+This project is deployed at <https://quadquery.streamlit.app/>.
 
 Optional LLM drafting is configured under **Settings → Secrets** with the same
 keys as `.env` (for example `LLM_PROVIDER = "openai"` and
