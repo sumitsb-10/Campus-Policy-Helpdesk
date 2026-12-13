@@ -10,13 +10,16 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-11-campus-policy-helpdesk-design.md`
 
-> **Implementation status (2026-12-12): complete, with documented deviations.**
-> All nine tasks are implemented and covered by the test suite. Two planned
+> **Implementation status (2026-12-12; updated 2026-12-13): complete, with documented deviations.**
+> All nine tasks are implemented and covered by the test suite. Three planned
 > technologies were replaced during implementation because the installed
 > environment favoured a smaller, fully offline stack:
 >
-> - **CrewAI/LangChain → custom orchestrator.** `agents/orchestrator.py` runs the
->   three agents explicitly and serializes the handoff trace.
+> - **CrewAI → LangGraph.** `agents/orchestrator.py` compiles the three agents
+>   into a LangGraph `StateGraph` (`query_agent → policy_agent → review_agent`,
+>   plus a `no_documents` branch) and serializes the handoff trace. An earlier
+>   version used a hand-written orchestrator; it was replaced because the brief
+>   requires a multi-agent framework.
 > - **sentence-transformers → `hashed-tf-v1`.** Deterministic hashed
 >   term-frequency embeddings avoid a model download and keep first-run offline;
 >   ChromaDB receives explicit embeddings.
