@@ -252,7 +252,10 @@ def render_answer(result: dict) -> None:
 
 def render_trace(trace: list[dict]) -> None:
     st.markdown("### Agent collaboration")
-    st.caption("Query Agent → Policy Agent → Review Agent, with every handoff recorded.")
+    st.caption(
+        "LangGraph StateGraph · Query Agent → Policy Agent → Review Agent, "
+        "with every handoff recorded."
+    )
     if not trace:
         st.write("No trace recorded.")
         return

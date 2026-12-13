@@ -9,8 +9,9 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector_Store-FF6F00?style=for-the-badge)](https://www.trychroma.com/)
 [![Offline Ready](https://img.shields.io/badge/Mode-Offline_First-2EA44F?style=for-the-badge)](#configuration)
-[![Tests](https://img.shields.io/badge/Tests-47_Passing-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](#tests)
+[![Tests](https://img.shields.io/badge/Tests-48_Passing-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](#tests)
 [![Streamlit App](https://img.shields.io/badge/Live_App-quadquery.streamlit.app-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://quadquery.streamlit.app/)
+[![LangGraph](https://img.shields.io/badge/Orchestration-LangGraph-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)](https://langchain-ai.github.io/langgraph/)
 
 [Quick Start](#-quick-start) • [Architecture](#%EF%B8%8F-architecture) • [Agent Pipeline](#-why-three-agents) • [API Reference](#-api-reference) • [Docker](#-docker-deployment)
 
@@ -37,7 +38,7 @@ The bundled corpus exercises four end-to-end verification outcomes:
 
 ## 🧠 Why Three Agents?
 
-A single RAG call tends to blur retrieval, drafting, and verification. This architecture makes every handoff explicit, typed, and inspectable in the UI trace:
+A single RAG call tends to blur retrieval, drafting, and verification. This project makes the handoffs explicit, typed, and inspectable — the three steps run as nodes in a **LangGraph `StateGraph`** (`agents/orchestrator.py`):
 
 1. 🧭 **Query Agent** — Classifies the question into a primary policy domain, extracts search terms, and identifies secondary domains to probe.
 2. 📝 **Policy Agent** — Retrieves evidence from ChromaDB and drafts an answer with numbered citations. Extractive by default so every sentence maps to a source; optionally uses an LLM for natural prose.
@@ -63,11 +64,15 @@ flowchart LR
     U -->|Question| API
     API --> ING[📄 PDF Ingestion<br/>PyMuPDF · Cleanup · Chunking]
     ING --> VS[(🗄️ ChromaDB<br/>Persistent Local Store)]
-    API --> Q[🧭 Query Agent<br/>Domain + Keywords]
-    Q -->|QueryAnalysis| P[📝 Policy Agent<br/>Retrieve + Draft]
+
+    subgraph LG[🔀 LangGraph StateGraph]
+        Q[🧭 Query Agent<br/>Domain + Keywords] -->|QueryAnalysis| P[📝 Policy Agent<br/>Retrieve + Draft]
+        P -->|PolicyDraft| R[🛡️ Review Agent<br/>Ground · Correct · Escalate]
+    end
+
+    API --> Q
     P <-->|Evidence / Citations| VS
     LLM[🤖 Optional LLM<br/>OpenAI or Ollama] -.->|Fluent Drafting| P
-    P -->|PolicyDraft| R[🛡️ Review Agent<br/>Ground · Correct · Escalate]
     R -->|ReviewResult| API
     API --> U
     S[☁️ Streamlit UI<br/>Hosted] -->|Question| Q
@@ -81,6 +86,8 @@ flowchart LR
     style P fill:#f3e8ff,stroke:#9333ea,stroke-width:2px,color:#581c87
     style R fill:#ffe4e6,stroke:#e11d48,stroke-width:2px,color:#881337
     style LLM fill:#f1f5f9,stroke:#64748b,stroke-dasharray: 5 5,color:#334155
+    style LG fill:#f8fafc,stroke:#334155,stroke-width:2px,stroke-dasharray: 4 4,color:#0f172a
+```
 
 ---
 
@@ -279,6 +286,9 @@ The suite covers:
   claim splitting for paragraph-shaped LLM drafts, numeric-to-rule binding,
   subject/rule co-occurrence, fee and schedule conflicts, unsupported-claim
   pruning, and unanswerable escalation.
+- **Orchestration:** the compiled LangGraph exposes the `query_agent`,
+  `policy_agent`, `review_agent`, and `no_documents` nodes plus the expected
+  edges, and all pipeline tests run through the graph.
 - **API:** health, document listing, PDF upload validation, filename-based
   document replacement, querying without shared `top_k` mutation, deletion,
   sample loading, reset, and the reviewer-correction demo.
@@ -286,7 +296,7 @@ The suite covers:
   that store, and a headless `AppTest` that renders the hosted UI, submits a
   question, and checks the released citation.
 
-Current status: **47 tests passing** (Python 3.13.3, Windows).
+Current status: **48 tests passing** (Python 3.13.3, Windows).
 
 ## ☁️ Streamlit Deployment
 
@@ -376,7 +386,7 @@ relevant key in `.env` (Compose reads it) or pass environment variables.
 ## 📁 Project Layout
 
 ```
-agents/                 Query, Policy, Review agents + orchestrator
+agents/                 LangGraph orchestrator + Query, Policy, Review agents
 api/app.py              FastAPI factory, routes, uploads, demo endpoints
 streamlit_app.py        Hosted Streamlit UI (same agents, in-memory index)
 config.py               Pydantic settings (.env / Streamlit secrets support)
@@ -398,9 +408,11 @@ requirements-full.txt   Adds ChromaDB for the persistent/Docker app
 
 ## 🧭 Design Decisions
 
-- **Custom orchestrator instead of CrewAI/LangGraph.** Three explicit Python
-  steps are easier to test, debug, and run offline; the install stays small and
-  the handoff trace is fully controlled.
+- **LangGraph for orchestration, not CrewAI.** The three agents are
+  deterministic, typed steps, so a small `StateGraph` keeps every handoff
+  explicit, testable, and offline; CrewAI's autonomous, prompt-driven crews would
+  add an LLM dependency to a pipeline designed to run without one. The graph is
+  compiled once and exposes its nodes and edges to tests.
 - **Hashed term-frequency embeddings instead of sentence-transformers.** No model
   download, deterministic tests, and a fully offline first run. The trade-off is
   weaker semantic recall on paraphrased questions; the domain hints, lexical

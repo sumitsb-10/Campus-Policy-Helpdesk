@@ -109,7 +109,7 @@ def create_app(
         title="Campus Policy Helpdesk",
         description=(
             "A multi-agent RAG assistant for college handbooks and circulars. "
-            "Query Agent -> Policy Agent -> Review Agent."
+            "LangGraph StateGraph: Query Agent -> Policy Agent -> Review Agent."
         ),
         version=VERSION,
         lifespan=lifespan,

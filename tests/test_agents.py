@@ -469,3 +469,17 @@ def test_orchestrator_empty_index(tmp_path: Path) -> None:
     assert result.verdict == VERDICT_INSUFFICIENT
     assert "upload" in result.answer.lower()
     assert len(result.trace) == 3
+
+
+def test_orchestrator_is_a_compiled_langgraph(seeded_store: VectorStore) -> None:
+    orchestrator = HelpdeskOrchestrator(seeded_store, top_k=4)
+    assert type(orchestrator.graph).__name__ == "CompiledStateGraph"
+
+    nodes = set(orchestrator.graph.get_graph().nodes)
+    assert {"query_agent", "policy_agent", "review_agent", "no_documents"} <= nodes
+
+    edges = {(edge.source, edge.target) for edge in orchestrator.graph.get_graph().edges}
+    assert ("query_agent", "policy_agent") in edges
+    assert ("policy_agent", "review_agent") in edges
+    assert ("review_agent", "__end__") in edges
+    assert ("no_documents", "__end__") in edges

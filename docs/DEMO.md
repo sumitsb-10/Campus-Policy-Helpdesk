@@ -7,6 +7,7 @@ captured through its public HTTP API by `scripts/run_demo.py`.
 - **Run date:** 2026-12-12 (UTC)
 - **Mode:** `LLM_PROVIDER=offline` — no API key, no external model
 - **Embedding:** `hashed-tf-v1`
+- **Orchestration:** LangGraph `StateGraph` (Query → Policy → Review)
 - **Corpus:** 8 bundled PDFs, 728 indexed chunks (clean sample index)
 - **Full transcript:** [`docs/demo/transcript.md`](demo/transcript.md)
 - **Raw responses:** [`docs/demo/`](demo/) (`summary.json` plus one JSON file per scenario)
