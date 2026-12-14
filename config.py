@@ -46,6 +46,14 @@ class Settings(BaseSettings):
             "Empty disables host checking (local development)."
         ),
     )
+    RATE_LIMIT_PER_MINUTE: int = Field(
+        default=60,
+        ge=0,
+        description=(
+            "Per-client request cap for query/upload endpoints each minute. "
+            "0 disables the limiter."
+        ),
+    )
 
     @property
     def is_production(self) -> bool:

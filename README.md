@@ -9,7 +9,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector_Store-FF6F00?style=for-the-badge)](https://www.trychroma.com/)
 [![Offline Ready](https://img.shields.io/badge/Mode-Offline_First-2EA44F?style=for-the-badge)](#configuration)
-[![Tests](https://img.shields.io/badge/Tests-87_Passing-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](#tests)
+[![Tests](https://img.shields.io/badge/Tests-95_Passing-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](#tests)
 [![Streamlit App](https://img.shields.io/badge/Live_App-quadquery.streamlit.app-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://quadquery.streamlit.app/)
 [![LangGraph](https://img.shields.io/badge/Orchestration-LangGraph-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)](https://langchain-ai.github.io/langgraph/)
 
@@ -302,7 +302,7 @@ The suite covers:
 - **CI:** lint (`ruff`), static types (`mypy`), and the full test suite on
   Python 3.11 and 3.13, plus an informational dependency audit.
 
-Current status: **87 tests passing** (86 passed, 1 Supabase integration test
+Current status: **95 tests passing** (94 passed, 1 Supabase integration test
 skipped without credentials; Python 3.13.3, Windows).
 
 ## 🔐 Multi-user Mode
@@ -355,13 +355,22 @@ production switch hides developer surfaces:
 |---|---|---|
 | `/docs`, `/redoc`, `/openapi.json` | served | `404` |
 | `Host` header allowlist | skipped | enforced when `ALLOWED_HOSTS` is set |
+| Rate limit on expensive POSTs | 60/min per client | 60/min per client |
 | Security headers | always | always |
 
 Every response carries `X-Content-Type-Options: nosniff`,
 `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, a same-origin
 `Content-Security-Policy` (no inline script or style), and a restrictive
 `Permissions-Policy`. CORS stays limited to local development origins because the
-bundled UI is same-origin.
+bundled UI is same-origin. The middleware wraps host validation and the rate
+limiter, so even rejected requests carry the headers.
+
+`/api/query`, `/api/upload`, `/api/demo/reviewer-check`, and
+`/api/load-samples` count against `RATE_LIMIT_PER_MINUTE` (default `60`, `0`
+disables) and return `429` with `Retry-After` when exceeded. The limiter is an
+in-process fixed window keyed by client address — correct for the single-process
+Docker deployment; behind a reverse proxy all clients share the proxy address,
+and a multi-replica deployment would need a shared store.
 
 Set the allowlist when you expose the container behind a domain:
 

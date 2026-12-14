@@ -17,6 +17,7 @@ services:
       # becomes the Host-header allowlist (comma-separated).
       ENVIRONMENT: ${ENVIRONMENT:-development}
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-60}
       ANONYMIZED_TELEMETRY: "false"
     volumes:
       - helpdesk_chroma:/app/chroma_db
