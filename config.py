@@ -20,6 +20,12 @@ class Settings(BaseSettings):
     CHROMA_PERSIST_DIR: str = Field(default="./chroma_db", description="Persistent ChromaDB directory")
     EMBEDDING_MODEL: str = Field(default="hashed-tf-v1", description="Embedding strategy label")
 
+    # Durable storage for the hosted app (optional; in-memory index if unset)
+    SUPABASE_URL: str | None = Field(default=None, description="Supabase project URL")
+    SUPABASE_SERVICE_KEY: str | None = Field(
+        default=None, description="Supabase service-role key (server-side only)"
+    )
+
     # Chunking (characters)
     CHUNK_SIZE: int = Field(default=800, description="Chunk size in characters")
     CHUNK_OVERLAP: int = Field(default=150, description="Chunk overlap in characters")

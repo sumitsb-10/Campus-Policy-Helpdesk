@@ -27,7 +27,7 @@ from agents.review_agent import ReviewAgent, ReviewResult
 from llm.client import LLMClient
 from models import Citation
 from rag.retriever import RagRetriever, RetrievedChunk
-from rag.vector_store import VectorStore
+from rag.store_base import BaseChunkStore
 
 
 @dataclass
@@ -97,7 +97,7 @@ class HelpdeskOrchestrator:
 
     def __init__(
         self,
-        store: VectorStore,
+        store: BaseChunkStore,
         top_k: int = 8,
         llm: LLMClient | None = None,
     ) -> None:

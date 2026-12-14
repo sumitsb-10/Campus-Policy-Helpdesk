@@ -23,6 +23,9 @@ exclude = ["(^|/)(scripts|docs|tests)/"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+markers = [
+    "integration: requires real Supabase credentials and is skipped by default",
+]
 filterwarnings = [
     "ignore::DeprecationWarning",
     "ignore::FutureWarning",

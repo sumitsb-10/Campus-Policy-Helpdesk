@@ -74,7 +74,7 @@ class VectorStore(BaseChunkStore):
                     }
                     for chunk in batch
                 ],
-                embeddings=[embed(chunk.content) for chunk in batch],
+                embeddings=[embed(chunk.content) for chunk in batch],  # type: ignore[arg-type]
             )
         return len(chunk_list)
 
@@ -103,9 +103,10 @@ class VectorStore(BaseChunkStore):
         )
         chunks: list[DocumentChunk] = []
         for chunk_id, document, metadata in zip(
-            result.get("ids", []),
-            result.get("documents", []),
-            result.get("metadatas", []), strict=False,
+            result.get("ids") or [],
+            result.get("documents") or [],
+            result.get("metadatas") or [],
+            strict=False,
         ):
             chunks.append(
                 DocumentChunk(
@@ -132,16 +133,16 @@ class VectorStore(BaseChunkStore):
         if doc_name:
             where = {"$and": [self._owner_where(), {"doc_name": doc_name}]}
         result = self.collection.query(
-            query_embeddings=[embed(query_text)],
+            query_embeddings=[embed(query_text)],  # type: ignore[arg-type]
             n_results=n,
             where=where,
             include=["documents", "metadatas", "distances"],
         )
 
-        ids = result.get("ids", [[]])[0]
-        documents = result.get("documents", [[]])[0]
-        metadatas = result.get("metadatas", [[]])[0]
-        distances = result.get("distances", [[]])[0]
+        ids = (result.get("ids") or [[]])[0]
+        documents = (result.get("documents") or [[]])[0]
+        metadatas = (result.get("metadatas") or [[]])[0]
+        distances = (result.get("distances") or [[]])[0]
 
         hits: list[tuple[DocumentChunk, float]] = []
         for chunk_id, document, metadata, distance in zip(

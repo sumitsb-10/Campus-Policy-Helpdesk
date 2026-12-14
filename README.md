@@ -9,7 +9,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector_Store-FF6F00?style=for-the-badge)](https://www.trychroma.com/)
 [![Offline Ready](https://img.shields.io/badge/Mode-Offline_First-2EA44F?style=for-the-badge)](#configuration)
-[![Tests](https://img.shields.io/badge/Tests-48_Passing-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](#tests)
+[![Tests](https://img.shields.io/badge/Tests-79_Passing-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](#tests)
 [![Streamlit App](https://img.shields.io/badge/Live_App-quadquery.streamlit.app-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://quadquery.streamlit.app/)
 [![LangGraph](https://img.shields.io/badge/Orchestration-LangGraph-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)](https://langchain-ai.github.io/langgraph/)
 
@@ -292,21 +292,71 @@ The suite covers:
 - **API:** health, document listing, PDF upload validation, filename-based
   document replacement, querying without shared `top_k` mutation, deletion,
   sample loading, reset, and the reviewer-correction demo.
-- **Streamlit deployment:** in-memory store contract, full pipeline parity over
-  that store, and a headless `AppTest` that renders the hosted UI, submits a
-  question, and checks the released citation.
+- **Streamlit deployment:** in-memory and Supabase store contracts, full pipeline
+  parity over both, tenant isolation, OIDC identity resolution, and a headless
+  `AppTest` that renders the hosted UI, submits a question, and checks the
+  released citation.
+- **Evaluation:** a golden set of eight questions pins the verdict, the top
+  citation document and page, escalation flags, and the reviewer correction for
+  every case (`tests/test_eval.py`, `docs/EVAL.md`).
+- **CI:** lint (`ruff`), static types (`mypy`), and the full test suite on
+  Python 3.11 and 3.13, plus an informational dependency audit.
 
-Current status: **48 tests passing** (Python 3.13.3, Windows).
+Current status: **79 tests passing** (78 passed, 1 Supabase integration test
+skipped without credentials; Python 3.13.3, Windows).
+
+## 🔐 Multi-user Mode
+
+The hosted app can run as a real multi-tenant site: each signed-in user gets a
+private index, and uploads persist across restarts.
+
+**Isolation.** Every chunk store is bound to an `owner` (the signed-in email).
+ChromaDB tags rows with owner metadata and namespaces ids as
+`<owner>::<chunk_id>`; `clear()` and `delete_document()` only touch the caller's
+rows; every similarity query is filtered by owner. The in-memory and Supabase
+backends follow the same contract.
+
+**Identity.** `auth.py` resolves the tenant from Streamlit's native OIDC login
+(`st.login()`), and falls back to a shared `demo` workspace when no provider is
+configured — so local runs and tests need no credentials.
+
+**Durable storage.** Point the app at Supabase Postgres + pgvector and uploads
+survive reboots:
+
+1. Create a Supabase project and run [`supabase/schema.sql`](supabase/schema.sql)
+   in the SQL editor. It creates the `chunks` table, the owner-scoped
+   `match_chunks` function, and revokes browser-level access.
+2. Add secrets (Streamlit Cloud: **Settings → Secrets**):
+
+   ```toml
+   SUPABASE_URL = "https://your-project.supabase.co"
+   SUPABASE_SERVICE_KEY = "service-role-key"
+
+   [auth]
+   redirect_uri = "https://<your-app>.streamlit.app/oauth2callback"
+   cookie_secret = "<random 32+ chars>"
+   client_id = "<google client id>"
+   client_secret = "<google client secret>"
+   server_metadata_url = "https://accounts.google.com/.well-known/openid-configuration"
+   ```
+
+3. Add `https://<your-app>.streamlit.app/oauth2callback` as an authorized
+   redirect URI in your OIDC provider.
+
+Without secrets the app stays on the in-memory index and the demo workspace; the
+sidebar shows which backend and tenant are active.
+
 
 ## ☁️ Streamlit Deployment
 
 **Live app:** <https://quadquery.streamlit.app/>
 
 The hosted deployment runs the same three agents and the same RAG pipeline as
-the FastAPI app. `streamlit_app.py` is the entrypoint; it swaps the ChromaDB
-store for `MemoryVectorStore`, because Streamlit Community Cloud runs one Python
-process with an ephemeral filesystem. The index is rebuilt from the bundled
-corpus on cold start and shared across reruns via `st.cache_resource`.
+the FastAPI app. `streamlit_app.py` is the entrypoint. It picks the store from
+configuration: Supabase Postgres + pgvector when credentials are present,
+otherwise `MemoryVectorStore` (Streamlit Community Cloud gives each app one
+Python process with an ephemeral filesystem). Either way the store is scoped to
+the signed-in user, and the bundled corpus is indexed on first load.
 
 ### Run locally
 

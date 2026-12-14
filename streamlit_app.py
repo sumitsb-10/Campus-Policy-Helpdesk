@@ -34,6 +34,8 @@ from config import settings  # noqa: E402
 from llm.client import LLMClient  # noqa: E402
 from rag.ingest import ingest_pdf, sanitize_doc_name  # noqa: E402
 from rag.memory_store import MemoryVectorStore  # noqa: E402
+from rag.store_base import BaseChunkStore  # noqa: E402
+from rag.supabase_store import SupabaseVectorStore, choose_backend  # noqa: E402
 
 DEMO_SCENARIOS = [
     {
@@ -93,7 +95,7 @@ MAX_UPLOAD_MB = int(getattr(settings, "MAX_UPLOAD_MB", 25))
 
 @dataclass
 class Runtime:
-    store: MemoryVectorStore
+    store: BaseChunkStore
     orchestrator: HelpdeskOrchestrator
     llm: LLMClient
     owner: str = "default"
@@ -154,6 +156,8 @@ def apply_streamlit_secrets() -> None:
         "OLLAMA_BASE_URL": str,
         "OLLAMA_MODEL": str,
         "TOP_K": int,
+        "SUPABASE_URL": str,
+        "SUPABASE_SERVICE_KEY": str,
     }
     for key, cast in casts.items():
         try:
@@ -163,10 +167,23 @@ def apply_streamlit_secrets() -> None:
             continue
 
 
+def build_store(owner: str):
+    """Use Supabase when configured, otherwise the in-memory index."""
+    if choose_backend(settings.SUPABASE_URL, settings.SUPABASE_SERVICE_KEY) == "supabase":
+        try:
+            return SupabaseVectorStore(owner=owner)
+        except Exception as exc:  # credentials wrong or schema not applied
+            st.warning(
+                f"Supabase is configured but unavailable ({exc}). "
+                "Falling back to a temporary in-memory index."
+            )
+    return MemoryVectorStore(owner=owner)
+
+
 @st.cache_resource(show_spinner=False)
 def get_runtime(owner: str = "default") -> Runtime:
     """Build one index and orchestrator per tenant, cached for the process."""
-    store = MemoryVectorStore(owner=owner)
+    store = build_store(owner)
     llm = LLMClient()
     orchestrator = HelpdeskOrchestrator(store, top_k=settings.TOP_K, llm=llm)
 
@@ -335,9 +352,10 @@ def sidebar(runtime: Runtime) -> None:
 
         documents = store.documents_summary()
         st.metric("Indexed chunks", store.count())
+        backend = "Supabase" if isinstance(store, SupabaseVectorStore) else "in-memory"
         st.caption(
-            f"{len(documents)} document(s) · embeddings `{settings.EMBEDDING_MODEL}` · "
-            f"{runtime.llm.label}"
+            f"{len(documents)} document(s) · {backend} index · "
+            f"embeddings `{settings.EMBEDDING_MODEL}` · {runtime.llm.label}"
         )
 
         st.divider()
@@ -412,6 +430,7 @@ def main() -> None:
     owner = current_owner()
     if owner is None:
         require_login()
+    assert owner is not None  # require_login() stops the script
     runtime = get_runtime(owner)
     sidebar(runtime)
 

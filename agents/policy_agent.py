@@ -255,6 +255,8 @@ class PolicyAgent:
     def _llm_draft(
         self, analysis: QueryAnalysis, hits: list[RetrievedChunk]
     ) -> PolicyDraft | None:
+        if self.llm is None or not self.llm.available:
+            return None
         context = self.retriever.context_block(hits[:6])
         prompt = (
             f"Question: {analysis.original_query}\n"
