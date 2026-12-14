@@ -32,7 +32,7 @@ The bundled corpus exercises four end-to-end verification outcomes:
 
 > 📂 **Full Evidence:** Inspect complete JSON payloads and a readable transcript in [`docs/DEMO.md`](docs/DEMO.md) and [`docs/demo/`](docs/demo/).
 
-> ☁️ **Deployments:** live at <https://quadquery.streamlit.app/> (Streamlit Community Cloud, in-memory index) and packaged as a Docker/FastAPI image ([`Dockerfile`](Dockerfile), persistent ChromaDB, CI-verified). See [Streamlit Deployment](#-streamlit-deployment) and [Docker Deployment](#-docker-deployment).
+> ☁️ **Deployments:** live at <https://quadquery.streamlit.app/> (Streamlit Community Cloud, optional Supabase persistence) and packaged as a Docker/FastAPI image ([`Dockerfile`](Dockerfile), persistent ChromaDB, CI-verified). See [Streamlit Deployment](#-streamlit-deployment) and [Docker Deployment](#-docker-deployment).
 
 ---
 
@@ -476,7 +476,7 @@ relevant key in `.env` (Compose reads it) or pass environment variables.
 ```
 agents/                 LangGraph orchestrator + Query, Policy, Review agents
 api/app.py              FastAPI factory, routes, uploads, demo endpoints
-streamlit_app.py        Hosted Streamlit UI (same agents, in-memory index)
+streamlit_app.py        Hosted Streamlit UI (same agents, in-memory or Supabase index)
 config.py               Pydantic settings (.env / Streamlit secrets support)
 llm/client.py           Optional OpenAI/Ollama client with offline fallback
 models.py               Citation and chunk data models
@@ -522,10 +522,13 @@ requirements-full.txt   Adds ChromaDB for the persistent/Docker app
 
 - **Scanned PDFs:** OCR is not supported. Image-only PDFs are rejected with a
   clear error.
-- **No authentication or rate limiting:** this is a demonstration app. Compose
-  binds to localhost by default. Put it behind an authenticated reverse proxy and
-  add rate limits before exposing the destructive document/reset endpoints more
-  widely.
+- **API authentication:** the FastAPI service has no user login. Each process is
+  bound to a single `owner` tenant, Compose binds it to `127.0.0.1`, and
+  destructive routes (`/api/reset`, `/api/documents/delete`) rely on that plus the
+  optional Host allowlist. Put it behind an authenticated reverse proxy before
+  exposing it; the Streamlit app uses OIDC sign-in and per-user stores instead.
+- **Rate limiting is per process:** the fixed-window limiter lives in memory, so a
+  multi-replica deployment needs a shared counter (Redis or gateway limits).
 - **Single-process local index:** ChromaDB is embedded and persistent; multiple
   writers/instances need coordination or a server deployment.
 - **Heuristic review:** grounding, coverage, and conflict checks are
@@ -547,6 +550,8 @@ requirements-full.txt   Adds ChromaDB for the persistent/Docker app
 | Empty or poor answers | Check `/api/documents`; upload the relevant handbook/circular rather than an unrelated PDF. |
 | ChromaDB lock on Windows | Stop other server instances; the store is single-writer. |
 | LLM configured but offline mode shown | Check the provider probe in `/api/health`; the app falls back when the key or server is unavailable. |
+| Streamlit app bounces between the app and `share.streamlit.io` | The app is private or waking: sign in as the owner, or set **Settings → Sharing** to public. `curl https://<app>.streamlit.app/_stcore/health` returns `200` when the server is up. |
+| Sign-in loops after adding `[auth]` secrets | `redirect_uri` must exactly match `https://<app>.streamlit.app/oauth2callback` and be registered with the OIDC provider. |
 
 ## 🔐 Credentials and Provenance
 
