@@ -9,7 +9,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector_Store-FF6F00?style=for-the-badge)](https://www.trychroma.com/)
 [![Offline Ready](https://img.shields.io/badge/Mode-Offline_First-2EA44F?style=for-the-badge)](#configuration)
-[![Tests](https://img.shields.io/badge/Tests-79_Passing-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](#tests)
+[![Tests](https://img.shields.io/badge/Tests-87_Passing-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](#tests)
 [![Streamlit App](https://img.shields.io/badge/Live_App-quadquery.streamlit.app-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://quadquery.streamlit.app/)
 [![LangGraph](https://img.shields.io/badge/Orchestration-LangGraph-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)](https://langchain-ai.github.io/langgraph/)
 
@@ -302,7 +302,7 @@ The suite covers:
 - **CI:** lint (`ruff`), static types (`mypy`), and the full test suite on
   Python 3.11 and 3.13, plus an informational dependency audit.
 
-Current status: **79 tests passing** (78 passed, 1 Supabase integration test
+Current status: **87 tests passing** (86 passed, 1 Supabase integration test
 skipped without credentials; Python 3.13.3, Windows).
 
 ## 🔐 Multi-user Mode
@@ -345,6 +345,35 @@ survive reboots:
 
 Without secrets the app stays on the in-memory index and the demo workspace; the
 sidebar shows which backend and tenant are active.
+
+## 🛡️ HTTP Hardening
+
+The FastAPI deployment ships with browser-facing defaults in code, and the
+production switch hides developer surfaces:
+
+| Control | Development | `ENVIRONMENT=production` |
+|---|---|---|
+| `/docs`, `/redoc`, `/openapi.json` | served | `404` |
+| `Host` header allowlist | skipped | enforced when `ALLOWED_HOSTS` is set |
+| Security headers | always | always |
+
+Every response carries `X-Content-Type-Options: nosniff`,
+`X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, a same-origin
+`Content-Security-Policy` (no inline script or style), and a restrictive
+`Permissions-Policy`. CORS stays limited to local development origins because the
+bundled UI is same-origin.
+
+Set the allowlist when you expose the container behind a domain:
+
+```bash
+ENVIRONMENT=production
+ALLOWED_HOSTS=helpdesk.example.edu,www.helpdesk.example.edu
+```
+
+`TrustedHostMiddleware` returns `400` for any other `Host`, which blocks
+DNS-rebinding and Host-spoofing requests. Leaving `ALLOWED_HOSTS` empty keeps
+host checking off (useful for `localhost` and CI) and logs a warning at startup
+when `ENVIRONMENT=production`.
 
 
 ## ☁️ Streamlit Deployment

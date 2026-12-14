@@ -39,6 +39,24 @@ class Settings(BaseSettings):
     # Application
     HOST_PORT: str = Field(default="8000", description="Host port published by Docker Compose")
     ENVIRONMENT: str = Field(default="development", description="Development or production")
+    ALLOWED_HOSTS: str = Field(
+        default="",
+        description=(
+            "Comma-separated Host header allowlist, e.g. 'helpdesk.example.edu'. "
+            "Empty disables host checking (local development)."
+        ),
+    )
+
+    @property
+    def is_production(self) -> bool:
+        """True when the app should hide developer surfaces and tighten defaults."""
+        return self.ENVIRONMENT.strip().lower() == "production"
+
+    @property
+    def allowed_hosts(self) -> list[str]:
+        """Parse ALLOWED_HOSTS into a list, ignoring blanks and duplicates."""
+        hosts = (host.strip() for host in self.ALLOWED_HOSTS.split(","))
+        return list(dict.fromkeys(host for host in hosts if host))
 
 
 # Singleton instance

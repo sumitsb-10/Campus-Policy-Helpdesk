@@ -13,6 +13,10 @@ services:
       CHROMA_PERSIST_DIR: /app/chroma_db
       AUTOLOAD_SAMPLES: ${AUTOLOAD_SAMPLES:-true}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-25}
+      # Set ENVIRONMENT=production behind a real domain; ALLOWED_HOSTS then
+      # becomes the Host-header allowlist (comma-separated).
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
       ANONYMIZED_TELEMETRY: "false"
     volumes:
       - helpdesk_chroma:/app/chroma_db
