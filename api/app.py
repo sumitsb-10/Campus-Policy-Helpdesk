@@ -5,7 +5,6 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Optional
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -76,7 +75,7 @@ DEMO_SCENARIOS = [
 
 class QueryRequest(BaseModel):
     query: str = Field(..., min_length=2, max_length=2000)
-    top_k: Optional[int] = Field(default=None, ge=1, le=20)
+    top_k: int | None = Field(default=None, ge=1, le=20)
 
 
 class DeleteRequest(BaseModel):
@@ -87,9 +86,10 @@ def create_app(
     persist_dir: str | Path | None = None,
     autoload_samples: bool | None = None,
     llm: LLMClient | None = None,
+    owner: str = "default",
 ) -> FastAPI:
     """Application factory (also used by tests with a temporary store)."""
-    store = VectorStore(persist_dir or settings.CHROMA_PERSIST_DIR)
+    store = VectorStore(persist_dir or settings.CHROMA_PERSIST_DIR, owner=owner)
     llm_client = llm if llm is not None else LLMClient()
     orchestrator = HelpdeskOrchestrator(store, top_k=settings.TOP_K, llm=llm_client)
     samples_enabled = settings.AUTOLOAD_SAMPLES if autoload_samples is None else autoload_samples

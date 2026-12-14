@@ -5,7 +5,6 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from rag.document_processor import DOMAIN_KEYWORDS
 from rag.embeddings import keywords
 
 # Ordered so ties fall to the most common helpdesk topic first.

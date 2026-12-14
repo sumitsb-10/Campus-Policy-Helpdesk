@@ -11,7 +11,7 @@ from agents.policy_agent import PolicyDraft
 from agents.query_agent import QueryAnalysis
 from models import Citation, DocumentChunk
 from rag.embeddings import keywords, tokenize
-from rag.vector_store import VectorStore
+from rag.store_base import BaseChunkStore
 
 VERDICT_VERIFIED = "verified"
 VERDICT_CORRECTED = "corrected"
@@ -288,7 +288,7 @@ class ReviewAgent:
         self,
         analysis: QueryAnalysis,
         draft: PolicyDraft,
-        store: VectorStore | None = None,
+        store: BaseChunkStore | None = None,
         candidate_chunks: list[DocumentChunk] | None = None,
     ) -> ReviewResult:
         checks: list[dict] = []
@@ -802,7 +802,7 @@ class ReviewAgent:
         for doc_name, entry in rules.items():
             values: set[str] = set()
             representative = ""
-            for page, sentence in entry["sentences"]:
+            for _page, sentence in entry["sentences"]:
                 values.update(match.group(0).replace(" ", "") for match in PERCENT_RE.finditer(sentence))
                 if not representative:
                     representative = sentence

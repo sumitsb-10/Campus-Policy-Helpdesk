@@ -213,6 +213,21 @@ so the evidence matches what a browser user sees.
 
 On macOS/Linux, activate with `source .venv/bin/activate`.
 
+## Automated evaluation
+
+The transcript above is a hand-run demo. [`EVAL.md`](EVAL.md) is the automated
+counterpart: `scripts/report_eval.py` runs eight golden questions through the
+same LangGraph pipeline and prints a verdict/citation table.
+
+```bash
+python scripts/report_eval.py          # print the report
+python scripts/report_eval.py --write  # also update docs/EVAL.md
+```
+
+`tests/test_eval.py` enforces the same expectations in CI: expected verdict,
+top citation document and page, human-review flag, zero citations for the
+unanswerable question, and the seeded fabrication removed.
+
 ## Evidence index
 
 | File | Contents |

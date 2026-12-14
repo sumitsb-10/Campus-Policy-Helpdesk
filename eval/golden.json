@@ -1,0 +1,74 @@
+{
+  "corpus": "sample_documents",
+  "description": "Golden questions for the bundled handbook and circulars. Pins verdicts, top citations, escalation flags, and the reviewer correction.",
+  "cases": [
+    {
+      "id": "scholarship_deadline",
+      "query": "When is the deadline to apply for the merit scholarship?",
+      "expected_verdict": "verified",
+      "expected_doc": "Circular_Scholarship_Deadlines_2025",
+      "expected_page": "1",
+      "min_citations": 1,
+      "expected_review": false
+    },
+    {
+      "id": "library_access",
+      "query": "What are the library timings and the late fee for books?",
+      "expected_verdict": "verified",
+      "expected_doc": "Circular_Library_Access_2025",
+      "expected_page": "1",
+      "min_citations": 1,
+      "expected_review": false
+    },
+    {
+      "id": "exam_revaluation",
+      "query": "What is the revaluation window and fee for an exam?",
+      "expected_verdict": "verified",
+      "expected_doc": "Circular_Examination_Revaluation_2025",
+      "expected_page": "1",
+      "min_citations": 1,
+      "expected_review": false
+    },
+    {
+      "id": "attendance_conflict",
+      "query": "What is the minimum attendance required for final-year students?",
+      "expected_verdict": "conflict",
+      "expected_doc": "Circular_Attendance_Mandatory_August_2025",
+      "expected_page": "1",
+      "min_citations": 2,
+      "expected_review": true
+    },
+    {
+      "id": "attendance_rule",
+      "query": "What is the minimum attendance requirement?",
+      "expected_verdict": "conflict",
+      "min_citations": 2,
+      "expected_review": true
+    },
+    {
+      "id": "hostel_late_fee",
+      "query": "What is the penalty for late payment of hostel fees?",
+      "expected_verdict": "insufficient_evidence",
+      "min_citations": 0,
+      "expected_review": true
+    },
+    {
+      "id": "reviewer_correction",
+      "kind": "seeded_review",
+      "query": "Show how the reviewer handles an unsupported claim.",
+      "expected_verdict": "corrected",
+      "min_citations": 1,
+      "expected_review": false,
+      "forbidden": "Rs. 500"
+    },
+    {
+      "id": "hostel_leave",
+      "query": "How do I apply for hostel leave?",
+      "expected_verdict": "verified",
+      "expected_doc": "Circular_Hostel_Leave_2025",
+      "expected_page": "1",
+      "min_citations": 1,
+      "expected_review": false
+    }
+  ]
+}

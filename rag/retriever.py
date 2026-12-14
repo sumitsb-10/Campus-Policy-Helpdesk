@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from models import DocumentChunk
 from rag.document_processor import DOMAIN_KEYWORDS
 from rag.embeddings import keywords
-from rag.vector_store import VectorStore
+from rag.store_base import BaseChunkStore
 
 
 @dataclass
@@ -36,7 +36,7 @@ class RetrievedChunk:
 class RagRetriever:
     """Retrieves the passages most relevant to a policy question."""
 
-    def __init__(self, store: VectorStore, top_k: int = 8) -> None:
+    def __init__(self, store: BaseChunkStore, top_k: int = 8) -> None:
         self.store = store
         self.top_k = top_k
 

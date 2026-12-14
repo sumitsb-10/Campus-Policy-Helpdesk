@@ -1,0 +1,8 @@
+# Development and CI requirements.
+# Installs the full runtime (including ChromaDB) plus the lint/type/test tools.
+-r requirements-full.txt
+pytest>=8.0
+pytest-cov>=5.0
+ruff>=0.6
+mypy>=1.11
+pip-audit>=2.7

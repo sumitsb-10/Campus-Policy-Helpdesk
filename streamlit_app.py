@@ -29,10 +29,13 @@ st.set_page_config(
 
 from agents.orchestrator import HelpdeskOrchestrator  # noqa: E402
 from agents.reviewer_demo import run_reviewer_check  # noqa: E402
+from auth import auth_configured, resolve_owner  # noqa: E402
 from config import settings  # noqa: E402
 from llm.client import LLMClient  # noqa: E402
 from rag.ingest import ingest_pdf, sanitize_doc_name  # noqa: E402
 from rag.memory_store import MemoryVectorStore  # noqa: E402
+from rag.store_base import BaseChunkStore  # noqa: E402
+from rag.supabase_store import SupabaseVectorStore, choose_backend  # noqa: E402
 
 DEMO_SCENARIOS = [
     {
@@ -92,12 +95,54 @@ MAX_UPLOAD_MB = int(getattr(settings, "MAX_UPLOAD_MB", 25))
 
 @dataclass
 class Runtime:
-    store: MemoryVectorStore
+    store: BaseChunkStore
     orchestrator: HelpdeskOrchestrator
     llm: LLMClient
+    owner: str = "default"
 
 
 # --------------------------------------------------------------------------- setup
+def streamlit_secrets():
+    """Return Streamlit secrets, or ``None`` when none are configured."""
+    try:
+        return st.secrets
+    except Exception:  # no secrets.toml configured (normal for local runs)
+        return None
+
+
+def current_owner() -> str | None:
+    """Resolve the tenant for this session.
+
+    Returns ``None`` when an identity provider is configured but the visitor has
+    not signed in yet; the caller then renders the sign-in screen.
+    """
+    configured = auth_configured(streamlit_secrets())
+    email = None
+    if configured:
+        user = getattr(st, "user", None)
+        if user is not None and getattr(user, "is_logged_in", False):
+            email = getattr(user, "email", None)
+    return resolve_owner(email, configured=configured)
+
+
+def require_login() -> None:
+    """Render the sign-in screen for a deployment with OIDC configured."""
+    st.title("Campus Policy Helpdesk")
+    st.markdown(
+        "Sign in to upload your college handbook or circulars and ask questions "
+        "about **your own** documents. Each account gets a private index."
+    )
+    if hasattr(st, "login"):
+        if st.button("Sign in with your college account", type="primary"):
+            st.login()
+    else:  # pragma: no cover - only on obsolete Streamlit versions
+        st.error(
+            "This deployment requires Streamlit 1.42 or newer for sign-in. "
+            "Run `pip install -r requirements.txt`."
+        )
+    st.stop()
+
+
 def apply_streamlit_secrets() -> None:
     """Let Streamlit Cloud secrets override the .env-based settings."""
     try:
@@ -111,6 +156,8 @@ def apply_streamlit_secrets() -> None:
         "OLLAMA_BASE_URL": str,
         "OLLAMA_MODEL": str,
         "TOP_K": int,
+        "SUPABASE_URL": str,
+        "SUPABASE_SERVICE_KEY": str,
     }
     for key, cast in casts.items():
         try:
@@ -120,10 +167,23 @@ def apply_streamlit_secrets() -> None:
             continue
 
 
+def build_store(owner: str):
+    """Use Supabase when configured, otherwise the in-memory index."""
+    if choose_backend(settings.SUPABASE_URL, settings.SUPABASE_SERVICE_KEY) == "supabase":
+        try:
+            return SupabaseVectorStore(owner=owner)
+        except Exception as exc:  # credentials wrong or schema not applied
+            st.warning(
+                f"Supabase is configured but unavailable ({exc}). "
+                "Falling back to a temporary in-memory index."
+            )
+    return MemoryVectorStore(owner=owner)
+
+
 @st.cache_resource(show_spinner=False)
-def get_runtime() -> Runtime:
-    """Build the shared index and orchestrator once per server process."""
-    store = MemoryVectorStore()
+def get_runtime(owner: str = "default") -> Runtime:
+    """Build one index and orchestrator per tenant, cached for the process."""
+    store = build_store(owner)
     llm = LLMClient()
     orchestrator = HelpdeskOrchestrator(store, top_k=settings.TOP_K, llm=llm)
 
@@ -134,7 +194,7 @@ def get_runtime() -> Runtime:
                     ingest_pdf(pdf, pdf.stem, store)
                 except Exception as exc:  # a single bad PDF must not break the app
                     st.warning(f"Could not index {pdf.name}: {exc}")
-    return Runtime(store=store, orchestrator=orchestrator, llm=llm)
+    return Runtime(store=store, orchestrator=orchestrator, llm=llm, owner=owner)
 
 
 def run_query(runtime: Runtime, query: str) -> None:
@@ -260,7 +320,7 @@ def render_trace(trace: list[dict]) -> None:
         st.write("No trace recorded.")
         return
     columns = st.columns(len(trace))
-    for column, step in zip(columns, trace):
+    for column, step in zip(columns, trace, strict=False):
         with column:
             with st.container(border=True):
                 icon = AGENT_ICONS.get(step["agent"], "🤖")
@@ -278,11 +338,24 @@ def sidebar(runtime: Runtime) -> None:
         st.title("🎓 Policy Helpdesk")
         st.caption("Multi-agent RAG over college handbooks and circulars.")
 
+        if auth_configured(streamlit_secrets()):
+            email = getattr(getattr(st, "user", None), "email", None) or runtime.owner
+            st.caption(f"Signed in as **{email}**")
+            if st.button("Sign out", use_container_width=True):
+                if hasattr(st, "logout"):
+                    st.logout()
+                st.rerun()
+        else:
+            st.caption(
+                f"Demo workspace · no sign-in required · tenant `{runtime.owner}`"
+            )
+
         documents = store.documents_summary()
         st.metric("Indexed chunks", store.count())
+        backend = "Supabase" if isinstance(store, SupabaseVectorStore) else "in-memory"
         st.caption(
-            f"{len(documents)} document(s) · embeddings `{settings.EMBEDDING_MODEL}` · "
-            f"{runtime.llm.label}"
+            f"{len(documents)} document(s) · {backend} index · "
+            f"embeddings `{settings.EMBEDDING_MODEL}` · {runtime.llm.label}"
         )
 
         st.divider()
@@ -354,7 +427,11 @@ def sidebar(runtime: Runtime) -> None:
 # --------------------------------------------------------------------------- page
 def main() -> None:
     apply_streamlit_secrets()
-    runtime = get_runtime()
+    owner = current_owner()
+    if owner is None:
+        require_login()
+    assert owner is not None  # require_login() stops the script
+    runtime = get_runtime(owner)
     sidebar(runtime)
 
     st.title("Campus Policy Helpdesk")

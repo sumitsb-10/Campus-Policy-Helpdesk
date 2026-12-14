@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import re
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
 import pymupdf
 
@@ -146,10 +146,11 @@ def extract_pages(
 
     pages: list[tuple[int, str]] = []
     with document:
-        for index, page in enumerate(document, start=1):
+        for index in range(document.page_count):
+            page = document[index]
             cleaned = clean_text(_page_text(page))
             if len(cleaned) >= 20:
-                pages.append((index, cleaned))
+                pages.append((index + 1, cleaned))
 
     total_chars = sum(len(text) for _, text in pages)
     if total_chars < 100:
@@ -205,7 +206,7 @@ def chunk_page(
         if len(content) >= 40:
             index = len(chunks)
             chunk_id = hashlib.md5(
-                f"{doc_name}|{page}|{index}|{content[:80]}".encode("utf-8")
+                f"{doc_name}|{page}|{index}|{content[:80]}".encode()
             ).hexdigest()[:16]
             chunks.append(
                 DocumentChunk(

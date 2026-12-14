@@ -2,15 +2,13 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 
 class Citation:
     """Represents a citation to a source document."""
 
     __slots__ = ("doc_name", "page", "text")
 
-    def __init__(self, doc_name: str, page: str | int, text: Optional[str] = None):
+    def __init__(self, doc_name: str, page: str | int, text: str | None = None):
         """Initialize citation.
 
         Args:
@@ -40,7 +38,7 @@ class ApiJsonResponse:
         self,
         name: str,
         response: str,
-        citations: Optional[list[Citation]] = None,
+        citations: list[Citation] | None = None,
     ):
         """Initialize response.
 
@@ -111,7 +109,7 @@ class PolicyResponse:
         self,
         query: str,
         answer: str,
-        citations: Optional[list[Citation]] = None,
+        citations: list[Citation] | None = None,
         confidence: float = 0.0,
     ):
         """Initialize policy response.

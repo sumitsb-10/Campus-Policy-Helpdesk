@@ -78,7 +78,7 @@ def embed(text: str, dim: int = DEFAULT_DIM) -> list[float]:
         index, sign = _hash_index(token, dim)
         vector[index] += sign * (1.0 + math.log(count))
 
-    for first, second in zip(tokens, tokens[1:]):
+    for first, second in zip(tokens, tokens[1:], strict=False):
         index, sign = _hash_index(first + "|" + second, dim)
         vector[index] += 0.5 * sign
 
@@ -88,4 +88,4 @@ def embed(text: str, dim: int = DEFAULT_DIM) -> list[float]:
 
 def cosine(a: list[float], b: list[float]) -> float:
     """Cosine similarity for two equal-length vectors."""
-    return sum(x * y for x, y in zip(a, b))
+    return sum(x * y for x, y in zip(a, b, strict=False))

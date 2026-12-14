@@ -7,14 +7,48 @@ know which backend is in use.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 from models import DocumentChunk
 from rag.document_processor import detect_domains
 
+DEFAULT_OWNER = "default"
+
+
+def normalise_owner(owner: str | None) -> str:
+    """Stable tenant key: trimmed, lower-cased, never empty."""
+    return (owner or "").strip().lower() or DEFAULT_OWNER
+
 
 class BaseChunkStore:
-    """Statistics helpers built on ``all_chunks``."""
+    """Statistics helpers built on ``all_chunks``.
+
+    Every store instance is scoped to a single tenant (``owner``).  Reads are
+    filtered by owner and writes are tagged with it, so one user's handbook can
+    never be retrieved, listed, or deleted by another user.
+    """
+
+    def __init__(self, owner: str = "default") -> None:
+        self.owner = normalise_owner(owner)
 
     def count(self) -> int:  # pragma: no cover - implemented by subclasses
+        raise NotImplementedError
+
+    def add_chunks(self, chunks: Iterable[DocumentChunk]) -> int:  # pragma: no cover
+        raise NotImplementedError
+
+    def delete_document(self, doc_name: str) -> None:  # pragma: no cover
+        raise NotImplementedError
+
+    def clear(self) -> None:  # pragma: no cover
+        raise NotImplementedError
+
+    def query(
+        self,
+        query_text: str,
+        n_results: int = 8,
+        doc_name: str | None = None,
+    ) -> list[tuple[DocumentChunk, float]]:  # pragma: no cover
         raise NotImplementedError
 
     def all_chunks(self) -> list[DocumentChunk]:  # pragma: no cover

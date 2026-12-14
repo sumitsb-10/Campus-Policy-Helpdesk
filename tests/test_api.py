@@ -47,6 +47,15 @@ def upload(client: TestClient, filename: str, data: bytes):
     )
 
 
+def test_app_scopes_its_store_to_the_configured_owner(tmp_path: Path) -> None:
+    app = create_app(
+        persist_dir=tmp_path / "chroma",
+        autoload_samples=False,
+        owner="Admin@Example.EDU",
+    )
+    assert app.state.store.owner == "admin@example.edu"
+
+
 def test_health_and_empty_index(client: TestClient) -> None:
     response = client.get("/api/health")
     assert response.status_code == 200
