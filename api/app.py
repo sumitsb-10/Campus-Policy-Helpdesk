@@ -15,6 +15,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from agents.orchestrator import HelpdeskOrchestrator
 from agents.reviewer_demo import run_reviewer_check
+from api.rate_limit import LIMITED_PATHS, RateLimiter
 from config import settings
 from llm.client import LLMClient
 from rag.ingest import ingest_pdf, sanitize_doc_name
@@ -163,6 +164,27 @@ def create_app(
             "Host header validation is disabled."
         )
 
+    limiter = RateLimiter(limit=settings.RATE_LIMIT_PER_MINUTE)
+
+    @application.middleware("http")
+    async def limit_expensive_requests(request, call_next):
+        if request.method == "POST" and request.url.path in LIMITED_PATHS:
+            client_host = request.client.host if request.client else "unknown"
+            retry_after = limiter.check(client_host)
+            if retry_after is not None:
+                logger.warning("Rate limit hit by %s on %s", client_host, request.url.path)
+                return JSONResponse(
+                    status_code=429,
+                    content={
+                        "ok": False,
+                        "detail": "Too many requests. Please wait and try again.",
+                    },
+                    headers={"Retry-After": str(max(1, int(retry_after) + 1))},
+                )
+        return await call_next(request)
+
+    # Added last, so it wraps every other middleware: even a 400 from host
+    # validation or a 429 from the limiter carries the browser-facing headers.
     @application.middleware("http")
     async def add_security_headers(request, call_next):
         response = await call_next(request)

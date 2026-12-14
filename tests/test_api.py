@@ -326,3 +326,37 @@ def test_static_ui_is_served_with_security_headers(client: TestClient) -> None:
     # A strict same-origin CSP must not block the bundled UI's own assets.
     assert response.headers["content-security-policy"].startswith("default-src 'self'")
     assert response.headers["x-frame-options"] == "DENY"
+
+def test_expensive_endpoints_are_rate_limited(tmp_path: Path, monkeypatch) -> None:
+    from config import settings
+
+    monkeypatch.setattr(settings, "RATE_LIMIT_PER_MINUTE", 1)
+    app = create_app(persist_dir=tmp_path / "chroma", autoload_samples=False)
+
+    with TestClient(app) as limited_client:
+        payload = {"query": "What is the attendance rule?"}
+        first = limited_client.post("/api/query", json=payload)
+        second = limited_client.post("/api/query", json=payload)
+
+        assert first.status_code == 200
+        assert second.status_code == 429
+        assert int(second.headers["retry-after"]) >= 1
+        assert second.headers["x-frame-options"] == "DENY"
+
+        # Read-only endpoints are never limited.
+        assert limited_client.get("/api/health").status_code == 200
+
+
+def test_rate_limit_can_be_disabled(tmp_path: Path, monkeypatch) -> None:
+    from config import settings
+
+    monkeypatch.setattr(settings, "RATE_LIMIT_PER_MINUTE", 0)
+    app = create_app(persist_dir=tmp_path / "chroma", autoload_samples=False)
+
+    with TestClient(app) as unlimited_client:
+        statuses = {
+            unlimited_client.post("/api/query", json={"query": "attendance rules"}).status_code
+            for _ in range(5)
+        }
+
+    assert statuses == {200}
