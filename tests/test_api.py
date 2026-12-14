@@ -273,3 +273,56 @@ def test_load_samples_and_reset(client: TestClient) -> None:
     assert reset.status_code == 200
     assert reset.json()["documents"] == []
     assert client.get("/api/documents").json()["total_chunks"] == 0
+
+# ------------------------------------------------------------------ hardening
+def test_health_sets_security_headers(client: TestClient) -> None:
+    response = client.get("/api/health")
+
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["x-frame-options"] == "DENY"
+    assert response.headers["referrer-policy"] == "no-referrer"
+    assert "default-src 'self'" in response.headers["content-security-policy"]
+
+
+def test_api_docs_are_available_in_development(client: TestClient) -> None:
+    assert client.get("/openapi.json").status_code == 200
+    assert client.get("/docs").status_code == 200
+
+
+def test_api_docs_are_hidden_in_production(tmp_path: Path, monkeypatch) -> None:
+    from config import settings
+
+    monkeypatch.setattr(settings, "ENVIRONMENT", "production")
+    app = create_app(persist_dir=tmp_path / "chroma", autoload_samples=False)
+    with TestClient(app) as production_client:
+        assert production_client.get("/openapi.json").status_code == 404
+        assert production_client.get("/docs").status_code == 404
+        assert production_client.get("/api/health").status_code == 200
+
+
+def test_production_rejects_unknown_hosts(tmp_path: Path, monkeypatch) -> None:
+    from config import settings
+
+    monkeypatch.setattr(settings, "ENVIRONMENT", "production")
+    monkeypatch.setattr(settings, "ALLOWED_HOSTS", "helpdesk.example.edu")
+    app = create_app(persist_dir=tmp_path / "chroma", autoload_samples=False)
+    with TestClient(app) as production_client:
+        assert (
+            production_client.get("/api/health", headers={"host": "evil.example"}).status_code
+            == 400
+        )
+        assert (
+            production_client.get(
+                "/api/health", headers={"host": "helpdesk.example.edu"}
+            ).status_code
+            == 200
+        )
+
+def test_static_ui_is_served_with_security_headers(client: TestClient) -> None:
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    # A strict same-origin CSP must not block the bundled UI's own assets.
+    assert response.headers["content-security-policy"].startswith("default-src 'self'")
+    assert response.headers["x-frame-options"] == "DENY"

@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from agents.orchestrator import HelpdeskOrchestrator
 from agents.reviewer_demo import run_reviewer_check
@@ -26,6 +27,25 @@ STATIC_DIR = ROOT_DIR / "static"
 SAMPLE_DIR = (ROOT_DIR / settings.SAMPLE_DOCUMENTS_DIR).resolve()
 
 VERSION = "1.0.0"
+
+# Applied to every response. The UI is a same-origin static bundle with no inline
+# scripts or styles, so a strict policy does not break it.
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": (
+        "default-src 'self'; "
+        "img-src 'self' data:; "
+        "style-src 'self'; "
+        "script-src 'self'; "
+        "connect-src 'self'; "
+        "frame-ancestors 'none'; "
+        "base-uri 'self'; "
+        "form-action 'self'"
+    ),
+    "Permissions-Policy": "geolocation=(), microphone=(), camera=()",
+}
 
 DEMO_SCENARIOS = [
     {
@@ -105,6 +125,7 @@ def create_app(
                     logger.exception("Failed to index sample %s", pdf.name)
         yield
 
+    production = settings.is_production
     application = FastAPI(
         title="Campus Policy Helpdesk",
         description=(
@@ -113,6 +134,10 @@ def create_app(
         ),
         version=VERSION,
         lifespan=lifespan,
+        # Interactive API docs and the schema are development conveniences.
+        docs_url=None if production else "/docs",
+        redoc_url=None if production else "/redoc",
+        openapi_url=None if production else "/openapi.json",
     )
     application.state.store = store
     application.state.orchestrator = orchestrator
@@ -126,6 +151,24 @@ def create_app(
         allow_methods=["GET", "POST"],
         allow_headers=["*"],
     )
+
+    allowed_hosts = settings.allowed_hosts
+    if allowed_hosts:
+        # Rejects requests whose Host header is not on the allowlist, which
+        # blocks DNS-rebinding style attacks. Opt-in: set ALLOWED_HOSTS.
+        application.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts)
+    elif production:
+        logger.warning(
+            "ENVIRONMENT=production but ALLOWED_HOSTS is empty; "
+            "Host header validation is disabled."
+        )
+
+    @application.middleware("http")
+    async def add_security_headers(request, call_next):
+        response = await call_next(request)
+        for name, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(name, value)
+        return response
 
     # ------------------------------------------------------------------ routes
     @application.get("/api/health")
